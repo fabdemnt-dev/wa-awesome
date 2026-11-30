@@ -84,7 +84,7 @@ test("おもちゃ箱から1〜4人用の深層採掘協定へ移動して戻れ
   assert.match(toybox, /href="\.\.\/birdcage-observer\/"[^>]*class="card-panel"/);
 });
 
-test("全6ゲームの現在対応人数を文字入りピルで表示する", () => {
+test("全7ゲームの現在対応人数を文字入りピルで表示する", () => {
   const cards = [
     ["影札の交渉", "1〜4人用", "player-count--1-4"],
     ["月秤の決闘", "1〜2人用", "player-count--1-2"],
@@ -92,6 +92,7 @@ test("全6ゲームの現在対応人数を文字入りピルで表示する", (
     ["鳥籠の観測者", "1人用", "player-count--1"],
     ["深層採掘協定", "1〜4人用", "player-count--1-4"],
     ["もふもふ大集合！", "1〜6人用", "player-count--1-6"],
+    ["星詠みの浮遊庭園", "1〜4人用", "player-count--1-4"],
   ];
 
   for (const [title, count, colorClass] of cards) {
@@ -99,8 +100,8 @@ test("全6ゲームの現在対応人数を文字入りピルで表示する", (
     assert.match(toybox, pattern);
   }
 
-  assert.equal((toybox.match(/class="player-count /g) || []).length, 6);
-  assert.equal((toybox.match(/player-count--1-4">1〜4人用/g) || []).length, 2);
+  assert.equal((toybox.match(/class="player-count /g) || []).length, 7);
+  assert.equal((toybox.match(/player-count--1-4">1〜4人用/g) || []).length, 3);
   assert.equal((toybox.match(/player-count--1-2">1〜2人用/g) || []).length, 1);
   assert.equal((toybox.match(/player-count--1-6">1〜6人用/g) || []).length, 1);
   assert.equal((toybox.match(/player-count--1">1人用/g) || []).length, 2);
