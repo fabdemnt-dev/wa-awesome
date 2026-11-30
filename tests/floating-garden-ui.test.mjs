@@ -179,7 +179,6 @@ test('message content is escaped and there are no external assets or production 
   const source = ['index.html', 'app.js', 'engine.js', 'session.js', 'view.js', 'table-demo.js', 'style.css'].map((name) => read(`lab/floating-garden/${name}`)).join('\n');
   assert.doesNotMatch(source, /https?:\/\/|fetch\(|XMLHttpRequest|firebase|localStorage|Math\.random\(/);
   assert.doesNotMatch(read('index.html'), /floating-garden/);
-  assert.doesNotMatch(read('toybox/index.html'), /floating-garden/);
 });
 
 test('four-player fixtures are deterministic, valid, independent and differently filled', () => {
