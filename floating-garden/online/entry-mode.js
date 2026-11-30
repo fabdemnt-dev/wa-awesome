@@ -10,7 +10,8 @@ export function parseEntryMode(hash = '') {
 export function modeRoute(humans, npcs) {
   const mode = ONLINE_MODES.find(item => item.humanSeatCount === humans && item.npcCount === npcs);
   if (!mode) throw invalid();
-  return `./play/index.html#mode=${mode.id}`;
+  const playRoot = mode.humanSeatCount >= 3 ? './public/play' : './play';
+  return `${playRoot}/index.html#mode=${mode.id}`;
 }
 export function validateEntryMode(mode, capabilities = {}) {
   if (mode === null || mode === undefined) return null;

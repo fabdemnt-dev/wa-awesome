@@ -32,9 +32,9 @@ const mapping = Object.fromEntries([
   ...['app.js','bootstrap.js','config.js','firebase.js','index.html','public-origins.js','public-policy.js','style.css','trialruntime.js'].map(p => ['play/'+p,'trial/'+p]),
 ]);
 const replacements = {
-  'index.html': [['href="../match.html"','href="./match.html"'],['href="../trial/index.html#mode=2-0"','href="./play/index.html#mode=2-0"'],['href="https://fabdemnt-dev.github.io/wa-awesome/toybox/"','href="../toybox/"']],
+  'index.html': [['href="../match.html"','href="./match.html"'],['href="../trial/index.html#mode=2-0"','href="./public/play/index.html#mode=3-0"'],['href="https://fabdemnt-dev.github.io/wa-awesome/toybox/"','href="../toybox/"']],
   'entrance.js': [["from '../online/entry-mode.js'","from './online/entry-mode.js'"]],
-  'online/entry-mode.js': [['`../trial/index.html#mode=${mode.id}`','`./play/index.html#mode=${mode.id}`']],
+  'online/entry-mode.js': [['return `../trial/index.html#mode=${mode.id}`;','const playRoot = mode.humanSeatCount >= 3 ? \'./public/play\' : \'./play\';\n  return `${playRoot}/index.html#mode=${mode.id}`;']],
   'match.html': [['href="./entrance/index.html"','href="./index.html"'],['href="./index.html">自由配置・4人表示デモへ','href="../lab/floating-garden/index.html">自由配置・4人表示デモへ']],
   'play/index.html': [['href="../entrance/index.html"','href="../index.html"']],
 };
@@ -176,8 +176,9 @@ const limitedTrialAssistHashes = {
   "play/bootstrap.js": "69246c7416f1ac46ed6ae8f24275d2689f455cac695376b08c8ad1ce4b95bec0",
 };
 const limitedTrialFiles = [...new Set([...Object.keys(limitedTrialSourceHashes), ...Object.keys(limitedTrialAssistHashes)])].map(path => 'limited-trial/' + path);
+const publicFiles = ['public/README.md', ...['app.js','bootstrap.js','config.js','firebase.js','index.html','public-origins.js','public-policy.js','style.css','trialruntime.js'].map(p => 'public/play/' + p), ...['controller.js','entry-mode.js','modes.js','mount.js','runtime-modes.js','seat-assist.js','style.css','view.js'].map(p => 'public/online/' + p)];
 const unchangedNormalHashes = {
-  "index.html": "aabbae9b6067318b8b7cf81ad5aecbc3bcecc176652bfa01a78b4f7a30735ec1",
+  "index.html": "1a7424ee12b2472dc6a79c931b57b00d824fe17192b9658b76857f496d6c8f1d",
   "entrance.js": "32f9757bc9ebe6acc8c73e8a843840155fdb785a37412e717e8d3d4d06653ab4",
   "play/app.js": "f22dd58ce2ca47d4894695265c3b113d8b5d4ea276fa281ea97fefe0ce2e4786",
   "play/bootstrap.js": "fa3167334e1408c08ba2ce9e144ddd36c098c4ba985929aaa11ba974ba76ebda",
@@ -193,7 +194,7 @@ const soloChanged = new Set(['engine.js','match-engine.js','cpu.js','match-save.
 test('production tree adds only exact diagnostic and isolated limited-trial files; original game files preserve their lab mapping', async () => {
   const files = [];
   async function walk(prefix = '') { for (const item of await readdir(new URL(prefix, root), {withFileTypes:true})) { if (item.isDirectory()) await walk(prefix+item.name+'/'); else files.push(prefix+item.name); } }
-  await walk(); assert.deepEqual(files.sort(), [...Object.keys(mapping), 'diagnostics/stopped.html', 'diagnostics/stopped.js', 'storage-check/index.html', 'storage-check/entry.mjs', 'storage-check/diagnostic.mjs', 'profile-probe/index.html', 'profile-probe/entry.mjs', 'profile-probe/probe.mjs', 'profile-probe/style.css', 'auth-prep/adapter.js', 'auth-prep/app.js', 'auth-prep/core.js', 'auth-prep/error-taxonomy.js', 'auth-prep/index.html', 'auth-prep/runtime.js', 'auth-prep/style.css', ...limitedTrialFiles].sort());
+  await walk(); assert.deepEqual(files.sort(), [...Object.keys(mapping), 'diagnostics/stopped.html', 'diagnostics/stopped.js', 'storage-check/index.html', 'storage-check/entry.mjs', 'storage-check/diagnostic.mjs', 'profile-probe/index.html', 'profile-probe/entry.mjs', 'profile-probe/probe.mjs', 'profile-probe/style.css', 'auth-prep/adapter.js', 'auth-prep/app.js', 'auth-prep/core.js', 'auth-prep/error-taxonomy.js', 'auth-prep/index.html', 'auth-prep/runtime.js', 'auth-prep/style.css', 'auth-prep/window.js', ...limitedTrialFiles, ...publicFiles].sort());
   for (const [path, source] of Object.entries(mapping)) {
     let expected = await readFile(new URL(source, oldRoot));
     if (replacements[path]) {
@@ -228,7 +229,7 @@ test('all HTML/CSS/static-module resource dependencies resolve inside production
 test('entrance, solo, online and legacy navigation use intentional exact destinations', async () => {
   const entrance=await read('index.html'), solo=await read('match.html'), online=await read('play/index.html');
   assert.match(entrance,/id="solo-link" href="\.\/match.html"/);
-  assert.match(entrance,/id="online-entry" href="\.\/play\/index.html#mode=2-0"/);
+  assert.match(entrance,/id="online-entry" href="\.\/public\/play\/index.html#mode=3-0"/);
   assert.match(entrance,/href="\.\.\/toybox\/"/);
   assert.match(solo,/href="\.\/index.html">入口へ/);
   assert.match(solo,/href="\.\.\/lab\/floating-garden\/index.html">自由配置・4人表示デモへ/);
@@ -242,7 +243,7 @@ test('entrance, solo, online and legacy navigation use intentional exact destina
 test('six exact modes route under production path, while malformed modes fail closed', () => {
   for (const id of modes) {
     const [h,n]=id.split('-').map(Number), url=new URL(modeRoute(h,n),'https://fabdemnt-dev.github.io/wa-awesome/floating-garden/');
-    assert.equal(url.pathname,'/wa-awesome/floating-garden/play/index.html'); assert.equal(parseEntryMode(url.hash).id,id);
+    assert.equal(url.pathname, h >= 3 ? '/wa-awesome/floating-garden/public/play/index.html' : '/wa-awesome/floating-garden/play/index.html'); assert.equal(parseEntryMode(url.hash).id,id);
   }
   for (const hash of ['#mode=4-1','#mode=3-2','#mode=1-0','#mode=03-1','#mode=3-1&enabled=true']) assert.throws(()=>parseEntryMode(hash));
 });
@@ -290,8 +291,8 @@ test('actual relocated selector creates six production URLs without network or s
   for(const name of ['fetch','localStorage','sessionStorage','indexedDB']) values[name]={get(){calls.push(name);throw Error(name);}};
   await withGlobals(values,async()=>{
     await import(new URL('../floating-garden/entrance.js',import.meta.url));
-    for(const id of modes) {const [h,n]=id.split('-');node('#human-count').value=h;node('#npc-count').value=n;node('#human-count').emit('change');assert.equal(node('#online-entry').href,`./play/index.html#mode=${id}`);}
-    node('#human-count').value='4';node('#npc-count').value='2';node('#human-count').emit('change');assert.equal(node('#online-entry').href,'./play/index.html#mode=4-0');
+    for(const id of modes) {const [h,n]=id.split('-');node('#human-count').value=h;node('#npc-count').value=n;node('#human-count').emit('change');assert.equal(node('#online-entry').href,`${Number(h) >= 3 ? './public/play' : './play'}/index.html#mode=${id}`);}
+    node('#human-count').value='4';node('#npc-count').value='2';node('#human-count').emit('change');assert.equal(node('#online-entry').href,'./public/play/index.html#mode=4-0');
   });
   assert.deepEqual(calls,[]);
 });
