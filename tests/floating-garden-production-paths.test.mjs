@@ -34,7 +34,7 @@ const mapping = Object.fromEntries([
 const replacements = {
   'index.html': [['href="../match.html"','href="./match.html"'],['href="../trial/index.html#mode=2-0"','href="./public/play/index.html#mode=3-0"'],['href="https://fabdemnt-dev.github.io/wa-awesome/toybox/"','href="../toybox/"']],
   'entrance.js': [["from '../online/entry-mode.js'","from './online/entry-mode.js'"]],
-  'online/entry-mode.js': [['return `../trial/index.html#mode=${mode.id}`;','const playRoot = mode.humanSeatCount >= 3 ? \'./public/play\' : \'./play\';\n  return `${playRoot}/index.html#mode=${mode.id}`;']],
+  'online/entry-mode.js': [['return `../trial/index.html#mode=${mode.id}`;','return `./public/play/index.html#mode=${mode.id}`;']],
   'match.html': [['href="./entrance/index.html"','href="./index.html"']],
   'play/index.html': [['href="../entrance/index.html"','href="../index.html"']],
 };
@@ -246,7 +246,7 @@ test('entrance, solo, online and legacy navigation use intentional exact destina
 test('six exact modes route under production path, while malformed modes fail closed', () => {
   for (const id of modes) {
     const [h,n]=id.split('-').map(Number), url=new URL(modeRoute(h,n),'https://fabdemnt-dev.github.io/wa-awesome/floating-garden/');
-    assert.equal(url.pathname, h >= 3 ? '/wa-awesome/floating-garden/public/play/index.html' : '/wa-awesome/floating-garden/play/index.html'); assert.equal(parseEntryMode(url.hash).id,id);
+    assert.equal(url.pathname, '/wa-awesome/floating-garden/public/play/index.html'); assert.equal(parseEntryMode(url.hash).id,id);
   }
   for (const hash of ['#mode=4-1','#mode=3-2','#mode=1-0','#mode=03-1','#mode=3-1&enabled=true']) assert.throws(()=>parseEntryMode(hash));
 });
@@ -294,7 +294,7 @@ test('actual relocated selector creates six production URLs without network or s
   for(const name of ['fetch','localStorage','sessionStorage','indexedDB']) values[name]={get(){calls.push(name);throw Error(name);}};
   await withGlobals(values,async()=>{
     await import(new URL('../floating-garden/entrance.js',import.meta.url));
-    for(const id of modes) {const [h,n]=id.split('-');node('#human-count').value=h;node('#npc-count').value=n;node('#human-count').emit('change');assert.equal(node('#online-entry').href,`${Number(h) >= 3 ? './public/play' : './play'}/index.html#mode=${id}`);}
+    for(const id of modes) {const [h,n]=id.split('-');node('#human-count').value=h;node('#npc-count').value=n;node('#human-count').emit('change');assert.equal(node('#online-entry').href,`./public/play/index.html#mode=${id}`);}
     node('#human-count').value='4';node('#npc-count').value='2';node('#human-count').emit('change');assert.equal(node('#online-entry').href,'./public/play/index.html#mode=4-0');
   });
   assert.deepEqual(calls,[]);
