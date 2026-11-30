@@ -178,7 +178,7 @@ const limitedTrialAssistHashes = {
 const limitedTrialFiles = [...new Set([...Object.keys(limitedTrialSourceHashes), ...Object.keys(limitedTrialAssistHashes)])].map(path => 'limited-trial/' + path);
 const publicFiles = ['public/README.md', ...['app.js','bootstrap.js','config.js','firebase.js','index.html','public-origins.js','public-policy.js','style.css','trialruntime.js'].map(p => 'public/play/' + p), ...['controller.js','entry-mode.js','modes.js','mount.js','runtime-modes.js','seat-assist.js','style.css','view.js'].map(p => 'public/online/' + p)];
 const unchangedNormalHashes = {
-  "index.html": "18fb41d9ea5cbba7a1fb22ae0c4ac929aba9ee84b8bf22a6dc17393543460970",
+  "index.html": "6f99077260f1d0c761b9912a8814aceaea2e3a6a6bc67822f59a044024227d5e",
   "entrance.js": "e785ededb0a5fd0adb84d83eabce85c9dd511058f3d5238542be1a46005462f3",
   "play/app.js": "f22dd58ce2ca47d4894695265c3b113d8b5d4ea276fa281ea97fefe0ce2e4786",
   "play/bootstrap.js": "fa3167334e1408c08ba2ce9e144ddd36c098c4ba985929aaa11ba974ba76ebda",
@@ -299,8 +299,8 @@ test('actual relocated selector creates six production URLs without network or s
   });
   assert.deepEqual(calls,[]);
 });
-test('toybox remains unlisted for Garden', async () => {
-  const toybox=await readFile(new URL('../toybox/index.html',import.meta.url),'utf8'); assert.doesNotMatch(toybox,/floating-garden|浮遊庭園/);
+test('toybox lists Garden with a link to the production entrance', async () => {
+  const toybox=await readFile(new URL('../toybox/index.html',import.meta.url),'utf8'); assert.match(toybox,/href="\.\.\/floating-garden\/"[^>]*class="card-panel"/); assert.match(toybox,/星詠みの浮遊庭園/);
 });
 
 test('limited trial preserves reviewed bindings with only explicit local room-switch and seat-assist exceptions', async () => {
