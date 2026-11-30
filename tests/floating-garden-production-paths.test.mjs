@@ -35,7 +35,7 @@ const replacements = {
   'index.html': [['href="../match.html"','href="./match.html"'],['href="../trial/index.html#mode=2-0"','href="./public/play/index.html#mode=3-0"'],['href="https://fabdemnt-dev.github.io/wa-awesome/toybox/"','href="../toybox/"']],
   'entrance.js': [["from '../online/entry-mode.js'","from './online/entry-mode.js'"]],
   'online/entry-mode.js': [['return `../trial/index.html#mode=${mode.id}`;','const playRoot = mode.humanSeatCount >= 3 ? \'./public/play\' : \'./play\';\n  return `${playRoot}/index.html#mode=${mode.id}`;']],
-  'match.html': [['href="./entrance/index.html"','href="./index.html"'],['href="./index.html">自由配置・4人表示デモへ','href="../lab/floating-garden/index.html">自由配置・4人表示デモへ']],
+  'match.html': [['href="./entrance/index.html"','href="./index.html"']],
   'play/index.html': [['href="../entrance/index.html"','href="../index.html"']],
 };
 // Exact reviewed production-binding source files copied for this isolated trial.
@@ -232,7 +232,7 @@ test('entrance, solo, online and legacy navigation use intentional exact destina
   assert.match(entrance,/id="online-entry" href="\.\/public\/play\/index.html#mode=3-0"/);
   assert.match(entrance,/href="\.\.\/toybox\/"/);
   assert.match(solo,/href="\.\/index.html">入口へ/);
-  assert.match(solo,/href="\.\.\/lab\/floating-garden\/index.html">自由配置・4人表示デモへ/);
+  assert.doesNotMatch(solo,/自由配置・4人表示デモへ/);
   assert.match(online,/href="\.\.\/index.html">← 人数の選択へ戻る/);
   for (const html of [entrance,online]) {
     assert.equal((html.match(/href="https:\/\/wa-awesome-garden-stg\.web\.app\/lab\/floating-garden\/trial\/index.html"/g)||[]).length,1);

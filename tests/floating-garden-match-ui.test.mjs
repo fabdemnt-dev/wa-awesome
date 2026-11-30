@@ -74,7 +74,7 @@ function toggleExample(app, id) {
 
 test('CPU entry is separate and preserves free placement/demo with versioned module assets', () => {
   assert.match(read('lab/floating-garden/index.html'), /href="\.\/match.html"/);
-  assert.match(read('lab/floating-garden/match.html'), /href="\.\/index.html"/);
+  assert.doesNotMatch(read('lab/floating-garden/match.html'), /自由配置・4人表示デモへ/);
   for (const filename of ['match.html', 'match-app.js', 'match-view.js']) assert.match(read(`lab/floating-garden/${filename}`), /v=20261002-match-save/);
   const app = mount(); assert.equal(app.api.getState(), null); assert.match(app.root.innerHTML, /CPUは山札の順番を見ません/);
   app.click('count-2'); app.click('start'); assert.equal(app.api.getState().players.length, 2);
