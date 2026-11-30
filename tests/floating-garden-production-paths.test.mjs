@@ -178,8 +178,8 @@ const limitedTrialAssistHashes = {
 const limitedTrialFiles = [...new Set([...Object.keys(limitedTrialSourceHashes), ...Object.keys(limitedTrialAssistHashes)])].map(path => 'limited-trial/' + path);
 const publicFiles = ['public/README.md', ...['app.js','bootstrap.js','config.js','firebase.js','index.html','public-origins.js','public-policy.js','style.css','trialruntime.js'].map(p => 'public/play/' + p), ...['controller.js','entry-mode.js','modes.js','mount.js','runtime-modes.js','seat-assist.js','style.css','view.js'].map(p => 'public/online/' + p)];
 const unchangedNormalHashes = {
-  "index.html": "1a7424ee12b2472dc6a79c931b57b00d824fe17192b9658b76857f496d6c8f1d",
-  "entrance.js": "32f9757bc9ebe6acc8c73e8a843840155fdb785a37412e717e8d3d4d06653ab4",
+  "index.html": "18fb41d9ea5cbba7a1fb22ae0c4ac929aba9ee84b8bf22a6dc17393543460970",
+  "entrance.js": "e785ededb0a5fd0adb84d83eabce85c9dd511058f3d5238542be1a46005462f3",
   "play/app.js": "f22dd58ce2ca47d4894695265c3b113d8b5d4ea276fa281ea97fefe0ce2e4786",
   "play/bootstrap.js": "fa3167334e1408c08ba2ce9e144ddd36c098c4ba985929aaa11ba974ba76ebda",
   "play/config.js": "c958021d13e5ce716648cd6252bc832f3c72df952b341c5ea0b0308d9e6e54f0",
@@ -236,9 +236,12 @@ test('entrance, solo, online and legacy navigation use intentional exact destina
   assert.match(online,/href="\.\.\/index.html">← 人数の選択へ戻る/);
   for (const html of [entrance,online]) {
     assert.equal((html.match(/href="https:\/\/wa-awesome-garden-stg\.web\.app\/lab\/floating-garden\/trial\/index.html"/g)||[]).length,1);
-    assert.match(html,/元の端末とブラウザー/); assert.match(html,/オンライン.*(?:無効|準備中)/);
+    assert.match(html,/元の端末とブラウザー/);
     assert.doesNotMatch(html,/<meta[^>]*http-equiv="refresh"|location\.replace/);
   }
+  assert.match(online,/オンライン.*(?:無効|準備中)/);
+  assert.match(entrance,/オンラインで遊べます/);
+  assert.doesNotMatch(entrance,/統合準備版|オンラインは準備中|オンライン接続は無効|接続は開始しません/);
 });
 test('six exact modes route under production path, while malformed modes fail closed', () => {
   for (const id of modes) {

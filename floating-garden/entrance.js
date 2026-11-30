@@ -111,7 +111,7 @@ function showComposition() {
   npcs.value = String(npcCount);
   npcs.disabled = maximum === 0;
   modeSummary.textContent = `人間${humanCount}人 ＋ NPC${npcCount === 0 ? 'なし' : npcCount + '人'} · 合計${humanCount + npcCount}人戦`;
-  modeAvailability.textContent = '選択した人数を次の画面へ引き継ぎます。オンライン接続は無効です。';
+  modeAvailability.textContent = '選択した人数を次の画面へ引き継ぎます。そのまま接続して遊べます。';
   document.querySelector('#online-entry').href = modeRoute(humanCount, npcCount);
 }
 humans.addEventListener('change', showComposition);
