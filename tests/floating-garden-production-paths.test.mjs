@@ -178,7 +178,7 @@ const limitedTrialAssistHashes = {
 const limitedTrialFiles = [...new Set([...Object.keys(limitedTrialSourceHashes), ...Object.keys(limitedTrialAssistHashes)])].map(path => 'limited-trial/' + path);
 const publicFiles = ['public/README.md', ...['app.js','bootstrap.js','config.js','firebase.js','index.html','public-origins.js','public-policy.js','style.css','trialruntime.js'].map(p => 'public/play/' + p), ...['controller.js','entry-mode.js','modes.js','mount.js','runtime-modes.js','seat-assist.js','style.css','view.js'].map(p => 'public/online/' + p)];
 const unchangedNormalHashes = {
-  "index.html": "6f99077260f1d0c761b9912a8814aceaea2e3a6a6bc67822f59a044024227d5e",
+  "index.html": "ce4953826da05e8a842a68d381b1b3854e4408ca9d1ef91f56977f40ee2f7dbc",
   "entrance.js": "e785ededb0a5fd0adb84d83eabce85c9dd511058f3d5238542be1a46005462f3",
   "play/app.js": "f22dd58ce2ca47d4894695265c3b113d8b5d4ea276fa281ea97fefe0ce2e4786",
   "play/bootstrap.js": "fa3167334e1408c08ba2ce9e144ddd36c098c4ba985929aaa11ba974ba76ebda",
