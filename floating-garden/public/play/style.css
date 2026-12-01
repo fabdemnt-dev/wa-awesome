@@ -5,3 +5,6 @@
 .trial-status input { width: 100%; box-sizing: border-box; font-family: monospace; }
 #online-app[aria-disabled="true"] { opacity: .68; }
 @media (max-width: 779px) { #trial-status { padding: 0 14px; } }
+body > .panel { width: calc(100% - 48px); max-width: 1022px; margin-right: auto; margin-left: auto; }
+.panel { background: #142737; }
+@media (max-width: 779px) { body > .panel { width: calc(100% - 28px); max-width: none; } }
