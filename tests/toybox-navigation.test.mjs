@@ -84,7 +84,7 @@ test("おもちゃ箱から1〜4人用の深層採掘協定へ移動して戻れ
   assert.match(toybox, /href="\.\.\/birdcage-observer\/"[^>]*class="card-panel"/);
 });
 
-test("全7ゲームの現在対応人数を文字入りピルで表示する", () => {
+test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表示する", () => {
   const cards = [
     ["影札の交渉", "1〜4人用", "player-count--1-4"],
     ["月秤の決闘", "1〜2人用", "player-count--1-2"],
@@ -93,6 +93,7 @@ test("全7ゲームの現在対応人数を文字入りピルで表示する", (
     ["深層採掘協定", "1〜4人用", "player-count--1-4"],
     ["もふもふ大集合！", "1〜6人用", "player-count--1-6"],
     ["星詠みの浮遊庭園", "1〜4人用", "player-count--1-4"],
+    ["ハッピーアイスクリーム", "2〜4人用", "player-count--1-4"],
   ];
 
   for (const [title, count, colorClass] of cards) {
@@ -100,7 +101,7 @@ test("全7ゲームの現在対応人数を文字入りピルで表示する", (
     assert.match(toybox, pattern);
   }
 
-  assert.equal((toybox.match(/class="player-count /g) || []).length, 7);
+  assert.equal((toybox.match(/class="player-count /g) || []).length, cards.length);
   assert.equal((toybox.match(/player-count--1-4">1〜4人用/g) || []).length, 3);
   assert.equal((toybox.match(/player-count--1-2">1〜2人用/g) || []).length, 1);
   assert.equal((toybox.match(/player-count--1-6">1〜6人用/g) || []).length, 1);
@@ -121,6 +122,12 @@ test("全7ゲームの現在対応人数を文字入りピルで表示する", (
   assert.doesNotMatch(toybox, /\.game-heading\s*\{[^}]*position:\s*absolute/s);
   assert.doesNotMatch(toybox, /\.player-count\s*\{[^}]*min-width:/s);
   assert.doesNotMatch(toybox, /1人｜|NPCたちと|4人で深層を採掘/);
+});
+
+test("ハッピーアイスクリームは公開用の入口に移動できる", () => {
+  const card = sourceBetween(toybox, 'href="https://happy-icecream-invite-preview.onrender.com/play/" class="card-panel"', "</a>");
+  assert.match(card, /🍦 ハッピーアイスクリーム/);
+  assert.match(card, /オンラインで遊ぶ全3ラウンド/);
 });
 
 test("月秤の決闘で既存の1人用と2人用を選べる", () => {
