@@ -5,7 +5,8 @@ const validRoom = s => /^[A-F0-9]{6}$/.test(s ?? '') ? s : '';
 const tokenName = 'happy_icecream_preview';
 const headers = {
   'Cache-Control':'no-store',
-  'Referrer-Policy':'no-referrer',
+  // Preserve the Origin header on same-origin browser POSTs, but omit cross-site referrers.
+  'Referrer-Policy':'same-origin',
   'X-Content-Type-Options':'nosniff',
   'X-Robots-Tag':'noindex, nofollow, noarchive',
   'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
@@ -34,7 +35,7 @@ export function makeInviteGate({passcode,origin,now=Date.now,secure=true}) {
   }
   return async(req,res,url)=>{
     res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
-    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('Referrer-Policy','same-origin');
     if(req.method==='GET'&&url.pathname==='/healthz'){res.writeHead(200,{...headers,'Content-Type':'text/plain'});res.end('ok');return false;}
     if(req.method==='POST'&&url.pathname==='/preview-access'){
       if(req.headers.origin!==origin||req.headers['content-type']?.split(';')[0]!=='application/x-www-form-urlencoded'){page(res,403);return false;}

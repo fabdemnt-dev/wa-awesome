@@ -33,6 +33,7 @@ test('preview requires a configured high-entropy invite and locks app and API to
   const page=await f.get('/?room=A1B2C3');
   assert.match(await page.text(),/name="room" value="A1B2C3"/);
   assert.match(page.headers.get('x-robots-tag'),/noindex/);
+  assert.equal(page.headers.get('referrer-policy'),'same-origin');
   assert.equal((await f.get('/healthz')).status,200);
   assert.equal((await f.get('/app.js')).status,401);
   assert.equal((await f.api('create',{name:'ひとり',players:2,rounds:1})).status,401);
@@ -40,7 +41,9 @@ test('preview requires a configured high-entropy invite and locks app and API to
   assert.equal(incorrect.status,401);assert.equal(incorrect.headers.get('set-cookie'),null);
   assert.equal((await f.enter(fakePass,'','https://another.example.invalid')).status,403);
   const session=await f.admit('A1B2C3');
-  assert.match(await (await f.get('/',session)).text(),/<body data-invite-preview>/);
+  const entrance=await f.get('/',session);
+  assert.equal(entrance.headers.get('referrer-policy'),'same-origin');
+  assert.match(await entrance.text(),/<body data-invite-preview>/);
   assert.equal((await f.get('/app.js',session)).status,200);
   assert.equal((await f.api('create',{name:'おためし',players:2,rounds:1},session,null)).status,403);
   f.advance(4*60*60*1000+1);
