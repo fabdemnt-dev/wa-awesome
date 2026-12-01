@@ -42,7 +42,12 @@ export function makeServer({now=()=>Date.now(), countdownMs=2400, anticipationMs
         const mime=file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':'text/html';
         res.writeHead(200,{'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});
         const content=await readFile(new URL(file,import.meta.url),'utf8');
-        res.end(gate&&file==='index.html'?content.replace('<body>','<body data-invite-preview>'):content);return;
+        const document=gate&&file==='index.html'?content
+          .replace('<body>','<body data-invite-preview>')
+          .replace('ハッピーアイスクリーム｜ローカル試作','ハッピーアイスクリーム｜招待制の試遊')
+          .replace('ローカル通信試作','招待制のおためし')
+          .replace('この試作はこのコンピューター内だけで動作します。','招待された人だけで試せます。試合は長期保存されません。'):content;
+        res.end(document);return;
       }
       if(req.method!=='POST')throw fail('この操作は対応していません。',405);
       if(preview ? req.headers.origin!==preview.origin : req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`)throw fail('別のページからの操作はできません。',403);

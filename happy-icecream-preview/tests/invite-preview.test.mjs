@@ -43,7 +43,10 @@ test('preview requires a configured high-entropy invite and locks app and API to
   const session=await f.admit('A1B2C3');
   const entrance=await f.get('/',session);
   assert.equal(entrance.headers.get('referrer-policy'),'same-origin');
-  assert.match(await entrance.text(),/<body data-invite-preview>/);
+  const document=await entrance.text();
+  assert.match(document,/<body data-invite-preview>/);
+  assert.match(document,/ハッピーアイスクリーム｜招待制の試遊/);
+  assert.doesNotMatch(document,/このコンピューター内だけで動作/);
   assert.equal((await f.get('/app.js',session)).status,200);
   assert.equal((await f.api('create',{name:'おためし',players:2,rounds:1},session,null)).status,403);
   f.advance(4*60*60*1000+1);
