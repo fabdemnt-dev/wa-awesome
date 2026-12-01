@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: happy-icecream-invite-preview
+    runtime: node
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm test
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: ICECREAM_MODE
+        value: invite-preview
+      - key: PREVIEW_PASSCODE
+        sync: false
