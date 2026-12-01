@@ -48,6 +48,11 @@ test('preview requires a configured high-entropy invite and locks app and API to
   assert.match(document,/ハッピーアイスクリーム｜招待制の試遊/);
   assert.doesNotMatch(document,/このコンピューター内だけで動作/);
   assert.equal((await f.get('/app.js',session)).status,200);
+  const style=await (await f.get('/style.css',session)).text();
+  const scoreRow=[...style.matchAll(/\.mini-stack\{([^}]+)\}/g)];
+  assert.equal(scoreRow.length,1,'no mobile override may put the score on top of the name');
+  assert.doesNotMatch(scoreRow[0][1],/position\s*:\s*absolute/);
+  assert.match(style,/\.mini-stack:has\(i\)::before/,'cone only appears when a scoop is earned');
   assert.equal((await f.api('create',{name:'おためし',players:2,rounds:1},session,null)).status,403);
   f.advance(4*60*60*1000+1);
   assert.equal((await f.get('/app.js',session)).status,401);
