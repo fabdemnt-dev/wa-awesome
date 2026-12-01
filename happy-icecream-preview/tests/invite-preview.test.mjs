@@ -4,9 +4,9 @@ import { once } from 'node:events';
 import { makeServer } from '../server.mjs';
 const origin='https://happy-icecream.example.invalid';
 const fakePass='test-only-fixture-value-not-used-for-hosting';
-async function fixture(t){
+async function fixture(t,publicLaunch=false){
   let now=1_800_000_000_000;
-  const server=makeServer({now:()=>now,countdownMs:100,anticipationMs:50,preview:{origin,passcode:fakePass}});
+  const server=makeServer({now:()=>now,countdownMs:100,anticipationMs:50,preview:{origin,passcode:fakePass},publicLaunch});
   server.listen(0,'127.0.0.1');await once(server,'listening');
   t.after(()=>new Promise(resolve=>server.close(resolve)));
   const url='http://127.0.0.1:'+server.address().port;
@@ -14,7 +14,7 @@ async function fixture(t){
   const enter=(pass,room='',gateOrigin=origin)=>fetch(url+'/preview-access',{method:'POST',headers:{Origin:gateOrigin},body:new URLSearchParams({pass,room}),redirect:'manual'});
   async function api(path,payload={},cookie='',requestOrigin=origin){
     const headers={'Content-Type':'application/json'};if(requestOrigin)headers.Origin=requestOrigin;if(cookie)headers.Cookie=cookie;
-    const response=await fetch(url+'/api/'+path,{method:'POST',headers,body:JSON.stringify(payload)});
+    const response=await fetch(url+(publicLaunch?'/play':'')+'/api/'+path,{method:'POST',headers,body:JSON.stringify(payload)});
     return {status:response.status,...await response.json()};
   }
   async function admit(room=''){
@@ -78,4 +78,55 @@ test('two invited clients complete a round: dot can supply the second test seat'
   assert.equal(final.view.phase,'finished');
   assert.deepEqual(final.view.players.map(x=>x.scoops),[0,1]);
   assert.deepEqual((await f.api('state',g,guestCookie)).view,final.view);
+});
+
+for(const publicLaunch of [false,true])for(const count of [3,4])test(count+(publicLaunch?' public':' invited')+' devices synchronize three rounds and only matching winners score',async t=>{
+  const f=await fixture(t,publicLaunch), seats=[];
+  for(let i=0;i<count;i++){
+    const cookie=publicLaunch?'':await f.admit(seats[0]?.keys.code), name='確認'+(i+1);
+    const r=i?await f.api('join',{name,code:seats[0].keys.code},cookie):await f.api('create',{name,players:count,rounds:3},cookie);
+    assert.equal(r.status,200);seats.push({id:r.selfId,cookie,keys:{code:r.code,token:r.token}});
+  }
+  const call=(i,path,payload={})=>f.api(path,{...seats[i].keys,...payload},seats[i].cookie);
+  const same=async()=>{
+    const views=await Promise.all(seats.map((_,i)=>call(i,'state')));
+    for(const x of views){assert.equal(x.status,200);assert.deepEqual(x.view,views[0].view);}
+    return views[0].view;
+  };
+  assert.equal((await call(1,'start')).status,403);
+  let r=(await call(0,'start')).view;
+  async function reveal(answers,eligible){
+    const roundId=r.roundId;
+    for(let i=0;i<count;i++){
+      assert.equal((await call(i,'answer',{roundId,answer:answers[i]})).status,200);
+      assert.equal((await same()).answers,null);
+    }
+    f.advance(100);
+    assert.deepEqual((await same()).players.map(p=>p.canBuzz),eligible);
+    if(eligible[0])assert.equal((await call(0,'buzz',{roundId})).status,400);
+    f.advance(50);
+    return roundId;
+  }
+  let roundId=await reveal(['ねこ','ねこ','いぬ','いぬ'],count===3?[true,true,false]:[true,true,true,true]);
+  if(count===3)assert.equal((await call(2,'buzz',{roundId})).code,'NO_MATCH');
+  const pair=await Promise.all([0,1].map(i=>call(i,'buzz',{roundId})));
+  assert.deepEqual(pair.map(x=>x.status).sort(),[200,400]);
+  const winner=pair.findIndex(x=>x.status===200);
+  if(count===4){
+    assert.equal((await same()).phase,'revealed');
+    assert.equal((await call(0,'next',{roundId})).code,'ROUND_UNRESOLVED');
+    assert.equal((await call(3,'buzz',{roundId})).status,200);
+  }
+  const wanted=seats.map((_,i)=>Number(i===winner||i===3));
+  assert.deepEqual((await same()).players.map(p=>p.scoops),wanted);
+  r=(await call(0,'next',{roundId})).view;
+  assert.notEqual(r.roundId,roundId);
+  assert.equal((await call(0,'answer',{roundId,answer:'りんご'})).status,409);
+  roundId=await reveal(['りんご','いちご','夕焼け','トマト'],Array(count).fill(false));
+  assert.equal((await same()).phase,'roundComplete');
+  r=(await call(0,'next',{roundId})).view;
+  roundId=await reveal(Array(count).fill('アイス'),Array(count).fill(true));
+  assert.equal((await call(2,'buzz',{roundId})).status,200);wanted[2]++;
+  assert.equal((await call(0,'next',{roundId})).view.phase,'finished');
+  assert.deepEqual((await same()).players.map(p=>p.scoops),wanted);
 });

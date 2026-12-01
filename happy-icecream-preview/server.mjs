@@ -22,27 +22,42 @@ function name(value) { if (typeof value !== 'string') throw fail('名前を入�
 function equal(a,b) { if(typeof a!=='string'||typeof b!=='string'||!/^[a-f0-9]{48}$/.test(a)||!/^[a-f0-9]{48}$/.test(b)) return false; return timingSafeEqual(Buffer.from(a),Buffer.from(b)); }
 async function body(req) { let s=''; for await(const c of req) {s+=c;if(s.length>8192)throw fail('入力が長すぎます。',413);} try {return JSON.parse(s);}catch{throw fail('入力を読み取れませんでした。');} }
 
-export function makeServer({now=()=>Date.now(), countdownMs=2400, anticipationMs=1000, roomTtlMs=2*60*60*1000, preview=null}={}) {
+export function makeServer({now=()=>Date.now(), countdownMs=2400, anticipationMs=1000, roomTtlMs=2*60*60*1000, preview=null, publicLaunch=false}={}) {
   const gate=preview?makeInviteGate({...preview,now}):null;
-  const rooms=new Map();
+  if(publicLaunch&&!gate)throw new Error('Public play requires an exact hosting origin.');
+  const previewRooms=new Map(), publicRooms=new Map();
+  let recentCreates=[];
+  const localOnly=!preview;
   const publicRoom=(r, seat)=>{
     if(r.game?.phase==='ready'&&now()>=r.revealAt) {r.game=revealAnswers(r.game); r.buzzAt=r.revealAt+anticipationMs;}
     const view=r.game?getPublicView(r.game):null;
-    return {code:r.code, capacity:r.capacity,totalRounds:r.totalRounds,hostId:r.players[0].id,selfId:seat.id,roster:r.players.map(({id,name})=>({id,name})),view,prompt:view?promptBank[(view.roundNumber-1)%promptBank.length]:null,revealAt:r.revealAt,buzzAt:r.buzzAt,serverNow:now(),localOnly:!preview};
+    return {code:r.code, capacity:r.capacity,totalRounds:r.totalRounds,hostId:r.players[0].id,selfId:seat.id,roster:r.players.map(({id,name})=>({id,name})),view,prompt:view?promptBank[(view.roundNumber-1)%promptBank.length]:null,revealAt:r.revealAt,buzzAt:r.buzzAt,serverNow:now(),localOnly};
   };
   const member=(r, token)=>{const p=r.players.find(x=>equal(x.token,token)); if(!p)throw fail('この画面の参加情報がありません。入口から参加してください。',403);return p;};
-  const getRoom=(code)=>{const r=rooms.get(code);if(!r)throw fail('部屋が見つかりません。',404);if(now()-r.createdAt>roomTtlMs){rooms.delete(code);throw fail('試作の部屋の有効時間が終了しました。',410);}return r;};
+  const getRoom=(rooms,code)=>{const r=rooms.get(code);if(!r)throw fail('部屋が見つかりません。',404);if(now()-r.createdAt>roomTtlMs){rooms.delete(code);throw fail('試作の部屋の有効時間が終了しました。',410);}return r;};
   const server=http.createServer(async(req,res)=>{
     try {
       const url=new URL(req.url,'http://localhost');
-      if(gate&&!await gate(req,res,url))return;
-      if(req.method==='GET'&&!url.pathname.startsWith('/api/')) {
+      const isPublic=publicLaunch&&url.pathname.startsWith('/play/');
+      if(!isPublic&&gate&&!await gate(req,res,url))return;
+      const path=isPublic?url.pathname.slice('/play'.length):url.pathname;
+      const rooms=isPublic?publicRooms:previewRooms;
+      if(isPublic)res.setHeader('Referrer-Policy','same-origin');
+      if(req.method==='GET'&&!path.startsWith('/api/')) {
         const files={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css'};
-        const file=files[url.pathname];if(!file)throw fail('ページがありません。',404);
+        const file=files[path];if(!file)throw fail('ページがありません。',404);
         const mime=file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':'text/html';
         res.writeHead(200,{'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});
         const content=await readFile(new URL(file,import.meta.url),'utf8');
-        const document=gate&&file==='index.html'?content
+        const document=isPublic&&file==='index.html'?content
+          .replace('<body>','<body data-public-play>')
+          .replace('ハッピーアイスクリーム｜ローカル試作','ハッピーアイスクリーム｜おもちゃ箱')
+          .replace('ローカル通信試作','オンライン · 2〜4人')
+          .replace('href="/"','href="/play/"')
+          .replace('href="/style.css"','href="/play/style.css"')
+          .replace('src="/app.js"','src="/play/app.js"')
+          .replace(/<footer>[^<]*(?:<br>[^<]*)?<\/footer>/,'<footer>オンラインで2〜4人、全3ラウンド。部屋と結果は長期保存されません。<br><a href="https://fabdemnt-dev.github.io/wa-awesome/toybox/">おもちゃ箱に戻る</a></footer>')
+          :gate&&file==='index.html'?content
           .replace('<body>','<body data-invite-preview>')
           .replace('ハッピーアイスクリーム｜ローカル試作','ハッピーアイスクリーム｜招待制の試遊')
           .replace('ローカル通信試作','招待制のおためし')
@@ -52,40 +67,47 @@ export function makeServer({now=()=>Date.now(), countdownMs=2400, anticipationMs
       if(req.method!=='POST')throw fail('この操作は対応していません。',405);
       if(preview ? req.headers.origin!==preview.origin : req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`)throw fail('別のページからの操作はできません。',403);
       const b=await body(req);
-      if(url.pathname==='/api/create') {
+      if(path==='/api/create') {
         for(const [key,r] of rooms)if(now()-r.createdAt>roomTtlMs)rooms.delete(key);
-        if(rooms.size>=100)throw fail('試作の部屋上限です。サーバーを再起動してください。',429);
-        const capacity=boundedInteger(b.players,2,12),totalRounds=boundedInteger(b.rounds,1,20),token=randomBytes(24).toString('hex');
-        let code;do{code=randomBytes(3).toString('hex').toUpperCase();}while(rooms.has(code));
-        const player={id:'p1',name:name(b.name),token};
+        if(rooms.size>=(isPublic?40:100))throw fail('部屋がいっぱいです。時間をおいてもう一度試してください。',429);
+        const capacity=boundedInteger(b.players,2,isPublic?4:12),totalRounds=boundedInteger(b.rounds,isPublic?3:1,isPublic?3:20);
+        const playerName=name(b.name),token=randomBytes(24).toString('hex');
+        if(isPublic){
+          const at=now();
+          recentCreates=recentCreates.filter(x=>at-x<60_000);
+          if(recentCreates.length>=12)throw fail('部屋を作る操作が混み合っています。少し待ってね。',429);
+          recentCreates.push(at);
+        }
+        let code;do{code=randomBytes(isPublic?6:3).toString('hex').toUpperCase();}while(rooms.has(code));
+        const player={id:'p1',name:playerName,token};
         const r={code,capacity,totalRounds,players:[player],game:null,revealAt:null,buzzAt:null,createdAt:now()};rooms.set(code,r);
         json(res,200,{token,...publicRoom(r,player)});return;
       }
-      const r=getRoom(String(b.code||'').toUpperCase());
-      if(url.pathname==='/api/join') {
+      const r=getRoom(rooms,String(b.code||'').toUpperCase());
+      if(path==='/api/join') {
         if(r.game)throw fail('この部屋はもう始まっています。');if(r.players.length>=r.capacity)throw fail('この部屋は満員です。');
         const player={id:'p'+(r.players.length+1),name:name(b.name),token:randomBytes(24).toString('hex')};r.players.push(player);json(res,200,{token:player.token,...publicRoom(r,player)});return;
       }
       const seat=member(r,b.token);publicRoom(r,seat);
       const host=()=>{if(seat.id!==r.players[0].id)throw fail('部屋を作った人だけが操作できます。',403);};
-      if(['/api/answer','/api/buzz','/api/next','/api/reset'].includes(url.pathname)&&(!r.game||typeof b.roundId!=='string'||b.roundId!==r.game.roundId))throw fail('前のラウンドの操作です。画面を確認してもう一度お試しください。',409);
-      if(url.pathname==='/api/start') {
+      if(['/api/answer','/api/buzz','/api/next','/api/reset'].includes(path)&&(!r.game||typeof b.roundId!=='string'||b.roundId!==r.game.roundId))throw fail('前のラウンドの操作です。画面を確認してもう一度お試しください。',409);
+      if(path==='/api/start') {
         host();if(r.game)throw fail('すでに始まっています。');if(r.players.length!==r.capacity)throw fail('みんながそろうまで待ってください。');
         r.game=createGame({players:r.players.map(({id,name})=>({id,name})),totalRounds:r.totalRounds,prompts:promptBank.map(x=>x.text)});
-      } else if(url.pathname==='/api/answer') {
+      } else if(path==='/api/answer') {
         if(!r.game)throw fail('まだ始まっていません。');
         const question=promptBank[(r.game.roundNumber-1)%promptBank.length];
         if(question.options&&!question.options.includes(b.answer))throw fail('表示された選択肢から選んでください。');
         r.game=submitAnswer(r.game,seat.id,b.answer,{roundId:b.roundId});
         if(r.game.phase==='ready'&&!r.revealAt)r.revealAt=now()+countdownMs;
-      } else if(url.pathname==='/api/buzz') {
+      } else if(path==='/api/buzz') {
         if(!r.game||!r.buzzAt||now()<r.buzzAt)throw fail('合図が出てから押してね！');
         r.game=buzz(r.game,seat.id,{roundId:b.roundId});
-      } else if(url.pathname==='/api/next') {
+      } else if(path==='/api/next') {
         host();if(!r.game)throw fail('まだ始まっていません。');r.game=nextRound(r.game,{roundId:b.roundId});r.revealAt=null;r.buzzAt=null;
-      } else if(url.pathname==='/api/reset') {
+      } else if(path==='/api/reset') {
         host();if(!r.game)throw fail('まだ始まっていません。');r.game=resetGame(r.game);r.revealAt=null;r.buzzAt=null;
-      } else if(url.pathname!=='/api/state')throw fail('操作がありません。',404);
+      } else if(path!=='/api/state')throw fail('操作がありません。',404);
       json(res,200,publicRoom(r,seat));
     }catch(e){json(res,e.status||400,{error:e.message||'操作できませんでした。',code:e.code||null});}
   });
@@ -101,7 +123,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)) {
     if(url.origin!==rawOrigin||url.protocol!=='https:')throw new Error('Invite preview requires one exact HTTPS origin.');
     preview={origin:url.origin,passcode:process.env.PREVIEW_PASSCODE};
   }
-  const server=makeServer({preview});
+  const server=makeServer({preview,publicLaunch:isPreview});
   const port=Number(process.env.PORT||(isPreview?10000:8743));
   server.listen(port,isPreview?'0.0.0.0':'127.0.0.1',()=>console.log(isPreview?'Happy Ice Cream invite preview is listening.':`Happy Ice Cream local prototype: http://127.0.0.1:${port} (localhost only; no Firebase; memory only)`));
 }

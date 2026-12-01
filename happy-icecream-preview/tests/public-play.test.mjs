@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {makeServer} from '../server.mjs';
+
+test('public 2–4 player entry is independent of the protected preview',async t=>{
+  const origin='https://games.example.invalid';
+  const passcode='test-fixture-only-example-passcode-123456';
+  let time=1_800_000_000_000;
+  const server=makeServer({preview:{origin,passcode},publicLaunch:true,now:()=>time,countdownMs:60,anticipationMs:40});
+  server.listen(0,'127.0.0.1'); await once(server,'listening');
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const url='http://127.0.0.1:'+server.address().port;
+  const post=async(path,body={},headers={})=>{
+    const r=await fetch(url+path,{method:'POST',headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify(body)});
+    return {status:r.status,...await r.json()};
+  };
+  const cfg={name:'確認',players:4,rounds:3};
+  const landing=await fetch(url+'/play/');
+  assert.equal(landing.status,200);
+  assert.equal(landing.headers.get('referrer-policy'),'same-origin');
+  const html=await landing.text();
+  assert.match(html,/<body data-public-play>/);
+  assert.match(html,/href="\/play\/style.css"/);
+  assert.match(html,/src="\/play\/app.js"/);
+  assert.match(html,/おもちゃ箱に戻る/);
+  assert.match(await (await fetch(url+'/')).text(),/試遊の合言葉/);
+  assert.equal((await fetch(url+'/play/invite-gate.mjs')).status,404);
+  assert.equal((await post('/api/create',cfg)).status,401);
+  assert.equal((await post('/play/api/create',{...cfg,players:5})).status,400);
+  assert.equal((await post('/play/api/create',{...cfg,rounds:2})).status,400);
+  assert.equal((await post('/play/api/create',cfg,{origin:'https://elsewhere.example.invalid'})).status,403);
+  const room=await post('/play/api/create',cfg);
+  assert.equal(room.status,200);assert.equal(room.localOnly,false);assert.match(room.code,/^[A-F0-9]{12}$/);
+  assert.equal((await post('/play/api/state',{code:room.code})).status,403);
+  const admission=await fetch(url+'/preview-access',{method:'POST',headers:{origin},body:new URLSearchParams({pass:passcode}),redirect:'manual'});
+  assert.equal(admission.status,303);
+  const cookie=admission.headers.get('set-cookie').split(';')[0];
+  const separate=await post('/api/create',{...cfg,players:2},{cookie});
+  assert.equal(separate.status,200);assert.match(separate.code,/^[A-F0-9]{6}$/);
+  assert.equal((await post('/api/join',{code:room.code,name:'参加者'},{cookie})).status,404);
+  assert.equal((await post('/play/api/join',{code:separate.code,name:'参加者'})).status,404);
+  for(let i=0;i<11;i++)assert.equal((await post('/play/api/create',cfg)).status,200);
+  assert.equal((await post('/play/api/create',cfg)).status,429);
+  time+=60_001;
+  assert.equal((await post('/play/api/create',cfg)).status,200);
+});
