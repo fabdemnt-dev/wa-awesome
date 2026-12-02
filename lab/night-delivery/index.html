@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151d38">
+<title>おやすみ配達便｜ラボ</title>
+<link rel="stylesheet" href="./style.css?v=1">
+</head>
+<body>
+<header class="mast"><div class="wrap">
+ <p class="kicker"><span class="spark">✦</span> わくわくラボ <span>／</span> ひとり用</p>
+ <h1>おやすみ配達便</h1>
+ <p>街が眠るまえに、3つの荷物を。</p>
+ <div class="moon" aria-hidden="true">☾</div>
+</div></header>
+<main class="wrap" id="game">
+ <noscript><p>遊ぶにはブラウザーのJavaScriptを有効にしてね。</p></noscript>
+ <div class="hud">
+   <div><span class="caption">いまの時刻</span><strong id="time">19:48</strong></div>
+   <div><span class="caption">いまいる場所</span><strong id="current">🥖 パン屋</strong></div>
+   <div><span class="caption">お届け</span><strong id="counter">0 / 3</strong></div>
+ </div>
+ <section id="result" class="panel result" hidden aria-live="polite"></section>
+ <ul class="parcels" id="parcels" aria-label="配達する荷物"></ul>
+ <div class="columns">
+  <section class="panel map-panel" aria-labelledby="map-title">
+   <h2 id="map-title">夜の街の地図</h2>
+   <p class="hint">次の場所を選ぶと、到着時刻がわかるよ。</p>
+   <div id="map" class="map"></div>
+   <p class="legend"><span>━━ ふつうの道</span><span class="gold">╌╌ 石段の坂</span><span>数字は分</span></p>
+  </section>
+  <section class="panel choice-panel" aria-labelledby="route-title">
+   <h2 id="route-title">どこへ行く？</h2>
+   <div id="options" class="options"></div>
+   <div id="preview" class="preview" aria-live="polite"></div>
+   <p id="event" class="hint" aria-live="polite"></p>
+   <div class="controls">
+    <button id="undo" class="text-btn" type="button" disabled>↶ 一手戻す</button>
+    <button id="restart" class="text-btn" type="button">はじめから</button>
+   </div>
+  </section>
+ </div>
+ <details class="rules"><summary>あそびかた</summary>
+  <p>道を選んで「この道を進む」を押すと、表示の分だけ時計が進みます。考えている間は時間が減りません。</p>
+  <p>届け先に着くと自動で配達。締切ぴったりでもOKです。石段の坂を通ると、まだ持っているケーキが崩れます。一手ずつ戻して、別の道を試しても大丈夫。</p>
+ </details>
+ <p class="foot">夜の街・ステージ1</p>
+</main>
+<script type="module" src="./game.js?v=1"></script>
+</body>
+</html>
