@@ -2,7 +2,7 @@ import {town,roads,roadKey,tutorial,statusNames,clock,start,finished,delivered,c
 import {missions,readHistory,saveHistory,draw} from './missions.js?v=2';
 import {loadFeedback,saveFeedback,toggleFeedback,summary} from './feedback.js?v=4';
 const get=id=>document.getElementById(id);
-const sections=Object.fromEntries(['feedback','copy-feedback','feedback-export','feedback-status','tutorial','random','next-mission','mission-label','time','current','counter','parcels','map','options','preview','event','undo','restart','result'].map(k=>[k,get(k)]));
+const sections=Object.fromEntries(['feedback','feedback-mission','copy-feedback','feedback-export','feedback-status','tutorial','random','next-mission','mission-label','time','current','counter','parcels','map','options','preview','event','undo','restart','result'].map(k=>[k,get(k)]));
 const parcel=id=>state.stage.parcels.find(p=>p.id===id);
 const rom=new Set(Object.keys(town));
 let storage;try{storage=window.localStorage;}catch{/* private storage is optional */}
@@ -59,6 +59,7 @@ function render(){
 function renderFeedback(random){
  sections.feedback.hidden=!random;
  if(!random)return;
+ sections['feedback-mission'].textContent='No.'+state.stage.number;
  const keys=feedback[state.stage.id]??[];
  for(const b of sections.feedback.querySelectorAll('[data-feedback]'))b.setAttribute('aria-pressed',String(keys.includes(b.dataset.feedback)));
  const copy=sections['copy-feedback'], exportBox=sections['feedback-export'];

@@ -95,6 +95,7 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
     ["星詠みの浮遊庭園", "1〜4人用", "player-count--1-4"],
     ["ハッピーアイスクリーム", "2〜6人用", "player-count--2-6"],
     ["よりみち商店街", "1〜4人用", "player-count--1-4"],
+    ["おやすみ配達便", "1人用", "player-count--1"],
   ];
 
   for (const [title, count, colorClass] of cards) {
@@ -106,7 +107,7 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
   assert.equal((toybox.match(/player-count--1-4">1〜4人用/g) || []).length, 4);
   assert.equal((toybox.match(/player-count--1-2">1〜2人用/g) || []).length, 1);
   assert.equal((toybox.match(/player-count--1-6">1〜6人用/g) || []).length, 1);
-  assert.equal((toybox.match(/player-count--1">1人用/g) || []).length, 2);
+  assert.equal((toybox.match(/player-count--1">1人用/g) || []).length, 3);
   assert.match(toybox, /\.player-count--1\s*\{[^}]*background:\s*#ecfdf5[^}]*color:\s*#166534/s);
   assert.match(toybox, /\.player-count--1-2\s*\{[^}]*background:\s*#f5f3ff[^}]*color:\s*#5b21b6/s);
   assert.match(toybox, /\.player-count--1-4\s*\{[^}]*background:\s*#fff7ed[^}]*color:\s*#9a3412/s);
@@ -396,4 +397,13 @@ test("よりみち商店街のおもちゃ箱カードと戻るリンクは対�
   assert.match(card, /CPUの人数/);
   const landing = await readFile(new URL("../lab/shopping-street/index.html", import.meta.url), "utf8");
   assert.match(landing, /href="\.\.\/\.\.\/toybox\/">おもちゃ箱へ戻る/);
+});
+
+test("おやすみ配達便はおもちゃ箱から開けて、任意の公開フォームだけを案内する", async () => {
+  const card=toybox.match(/<a href="\.\.\/lab\/night-delivery\/"[^>]*>[\s\S]*?<\/a>/)?.[0] || "";
+  assert.match(card,/おやすみ配達便/);
+  const page=await readFile(new URL("../lab/night-delivery/index.html",import.meta.url),"utf8");
+  assert.match(page,/href="\.\.\/\.\.\/toybox\/">おもちゃ箱へ戻る/);
+  assert.match(page,/class="form-feedback" href="https:\/\/[a-z0-9-]+\.notion\.site\/[a-f0-9]+" target="_blank" rel="noopener noreferrer"/);
+  assert.doesNotMatch(page,/mailto:|app\.notion\.com/);
 });
