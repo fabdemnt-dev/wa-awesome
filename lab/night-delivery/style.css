@@ -27,8 +27,7 @@ main{padding-block:12px 24px}.hud{display:grid;grid-template-columns:1fr 1.24fr 
 .copy-feedback{width:100%;margin-top:2px}.copy-feedback:disabled{opacity:.5}
 .feedback-export{width:100%;min-height:5em;border:1px solid #7988af;border-radius:8px;background:#141e38;color:#f4edff;padding:6px;font:inherit;font-size:.8rem}
 
-.kicker a{color:#fff0d0;text-underline-offset:.2em;margin-inline-end:.45em}
-.kicker a:focus-visible,.form-feedback:focus-visible{outline:3px solid #ffda8d;outline-offset:2px}
+.title-return-link:focus-visible,.form-feedback:focus-visible{outline:3px solid #ffda8d;outline-offset:2px}
 .form-feedback{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:6px 9px;border-radius:9px;border:1px solid #9accc1;background:#244c4c;color:#dcfff0;font-size:.84rem;font-weight:800;text-decoration:none}
 .local-feedback{margin-top:8px}.local-feedback summary{color:var(--muted);font-size:.76rem;padding:4px 0;min-height:32px}.local-feedback .feedback-buttons{margin-top:5px}
 
@@ -39,3 +38,6 @@ main{padding-block:12px 24px}.hud{display:grid;grid-template-columns:1fr 1.24fr 
 .bakery-courses button[aria-pressed=true]{background:#dfd0f3;color:#2f2147;border-color:#efe2ff}
 .pickup-brief{margin:0 0 9px;border:1px solid #95796a;background:#353047;color:#ffe0ae;border-radius:9px;padding:7px 9px;font-size:.78rem;line-height:1.55}
 .parcels li[data-state=pickup]{border-color:#b69b75;background:#38304b;color:#ffdfab}
+
+.title-navigation{position:relative;z-index:1;text-align:left}
+.title-return-link{display:inline-flex;align-items:center;min-height:44px;padding:.45rem 0;color:#fff0d0;font-size:.82rem;font-weight:700;text-decoration-color:currentColor;text-underline-offset:.25em}
