@@ -17,3 +17,12 @@ main{padding-block:12px 24px}.hud{display:grid;grid-template-columns:1fr 1.24fr 
 @media (hover:hover){.next-button:hover{background:#ede4ff}}
 .next-button:active{background:#c6b4ee}
 @media(max-width:460px){.next-button{flex:1 0 100%;margin-inline-start:0}}
+
+.feedback{border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
+.feedback h3{font-size:.91rem;margin:0 0 6px}.feedback h3 small{font-size:.69rem;color:var(--muted);font-weight:650;margin-inline-start:4px}
+.feedback-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.feedback-buttons button,.copy-feedback{min-height:44px;padding:5px;border:1px solid #7988af;border-radius:8px;background:#243253;color:#eef0fe;font-size:.79rem;font-weight:730}
+.feedback-buttons button[aria-pressed=true]{border-color:#b5e7ca;background:#b5e7ca;color:#14382c}
+.feedback-buttons button[aria-pressed=true]::before{content:'✓ ';font-weight:900}
+.copy-feedback{width:100%;margin-top:2px}.copy-feedback:disabled{opacity:.5}
+.feedback-export{width:100%;min-height:5em;border:1px solid #7988af;border-radius:8px;background:#141e38;color:#f4edff;padding:6px;font:inherit;font-size:.8rem}

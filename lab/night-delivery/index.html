@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#151d38">
 <title>おやすみ配達便｜ラボ</title>
-<link rel="stylesheet" href="./style.css?v=3">
+<link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
 <header class="mast"><div class="wrap">
@@ -45,6 +45,19 @@
     <button id="restart" class="text-btn" type="button">はじめから</button>
     <button id="next-mission" class="next-button" type="button" hidden>次の問題 <span aria-hidden="true">→</span></button>
    </div>
+   <section class="feedback" id="feedback" aria-labelledby="feedback-title" hidden>
+    <h3 id="feedback-title">この問題の感想 <small>任意・複数OK</small></h3>
+    <div class="feedback-buttons" role="group" aria-labelledby="feedback-title">
+      <button type="button" data-feedback="fun" aria-pressed="false">おもしろかった</button>
+      <button type="button" data-feedback="hard" aria-pressed="false">むずかしかった</button>
+      <button type="button" data-feedback="similar" aria-pressed="false">前の問題に似てた</button>
+      <button type="button" data-feedback="repeat" aria-pressed="false">同じ問題が出た</button>
+    </div>
+    <p class="hint">選ばずに次へ進めます。感想はこのブラウザにだけ保存されます。</p>
+    <button id="copy-feedback" class="copy-feedback" type="button" disabled>感想をまとめてコピー</button>
+    <p id="feedback-status" class="hint" role="status"></p>
+    <textarea id="feedback-export" class="feedback-export" aria-label="コピー用の感想" readonly hidden></textarea>
+   </section>
   </section>
  </div>
  <details class="rules"><summary>あそびかた</summary>
@@ -54,6 +67,6 @@
  </details>
  <p class="foot">わくわくラボ・ひとり用ルートパズル</p>
 </main>
-<script type="module" src="./game.js?v=2"></script>
+<script type="module" src="./game.js?v=4"></script>
 </body>
 </html>
