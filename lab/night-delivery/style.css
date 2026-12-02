@@ -12,4 +12,8 @@ main{padding-block:12px 24px}.hud{display:grid;grid-template-columns:1fr 1.24fr 
 .mode-switch button{min-height:44px;padding:6px 8px;border:1px solid #7688b3;border-radius:9px;color:#eeeaf9;background:#273557;font-weight:780;font-size:.85rem}
 .mode-switch button[aria-pressed=true]{color:#301f20;background:#ffdb9d;border-color:#ffeac1}
 .mission-label{color:var(--muted);font-size:.76rem;font-weight:750;margin:6px 0 9px}
-.legend .closed{color:#ffc2cd}.controls .next{margin-inline-start:auto;color:#ffe0a6}
+.legend .closed{color:#ffc2cd}
+.next-button{display:inline-flex;justify-content:center;align-items:center;gap:.55em;min-height:44px;min-width:7.5em;margin-inline-start:auto;padding:6px 13px;border:1px solid #e5d9fd;border-radius:9px;background:#d9caf4;color:#2b2146;font-size:.86rem;font-weight:850;text-decoration:none}
+@media (hover:hover){.next-button:hover{background:#ede4ff}}
+.next-button:active{background:#c6b4ee}
+@media(max-width:460px){.next-button{flex:1 0 100%;margin-inline-start:0}}
