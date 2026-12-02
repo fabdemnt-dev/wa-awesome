@@ -18,7 +18,7 @@ export const bakeryStage={
    ['depot','square',2,89,209],['depot','library',3,43,138],
    ['square','oven',2,152,117],['square','florist',2,184,179],
    ['library','oven',3,130,45],['oven','florist',3,203,109],
-   ['oven','home',3,271,111],['florist','home',2,289,168,true],
+   ['oven','home',3,271,111],['florist','home',2,266,189,true],
  ],
  parcels:parcels.map(p=>p.id==='cake'?{...p,due:15,pickup:{place:'oven',ready:7}}:{...p,due:p.id==='flowers'?9:6}),
 };
