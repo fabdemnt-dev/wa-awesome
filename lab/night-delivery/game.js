@@ -1,0 +1,64 @@
+import {town,roads,parcels,statusNames,clock,start,finished,delivered,choices,step} from './engine.js?v=1';
+const get=id=>document.getElementById(id);
+const sections=Object.fromEntries(['time','current','counter','parcels','map','options','preview','event','undo','restart','result'].map(k=>[k,get(k)]));
+const parcel=id=>parcels.find(p=>p.id===id);
+const rom=new Set(Object.keys(town));
+let state=start(), past=[], selected=null, notice='';
+function roadMap(links){
+ const way=new Set(state.route.slice(1).map((k,i)=>[k,state.route[i]].sort().join(':')));
+ const active=new Set(links.map(l=>l.to));
+ const lines=roads.map(([a,b,min,x,y,rough])=>{
+   const A=town[a],B=town[b],used=way.has([a,b].sort().join(':')),lit=(a===state.at&&active.has(b))||(b===state.at&&active.has(a));
+   const color=rough?'#ffb275':lit?'#acc5fb':used?'#a3e9bd':'#7184ad';
+   return `<g><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#172242" stroke-width="8" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${color}" stroke-width="${lit?4.2:2.7}" stroke-linecap="round" ${rough?'stroke-dasharray="5 5"':''}/><circle cx="${x}" cy="${y}" r="9" fill="#141e3a" stroke="${color}" stroke-width=".7"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="${rough?'#ffcf85':'#f8ecdd'}" font-size="11" font-weight="800">${min}</text></g>`;
+ }).join('');
+ const lights=Array.from({length:31},(_,i)=>`<circle cx="${9+(i*67)%340}" cy="${13+(i*41)%244}" r="${i%3===0?1.4:.8}" fill="${i%3===0?'#f1c780':'#90a4d7'}" opacity=".55"/>`).join('');
+ return `<svg viewBox="0 0 360 268" aria-hidden="true"><defs><pattern id="street-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#8292bc" opacity=".13"/></pattern></defs><rect width="360" height="268" fill="url(#street-grid)"/><path d="M125 -15 Q178 16 179 48 T195 112 Q227 157 216 205 T222 280" stroke="#3b5284" stroke-width="27" fill="none" opacity=".6"/><path d="M125 -15 Q178 16 179 48 T195 112 Q227 157 216 205 T222 280" stroke="#6175aa" stroke-width="1" fill="none" opacity=".5"/>${lights}${lines}</svg>`+Object.entries(town).map(([k,t])=>{
+   const here=k===state.at, usable=active.has(k);
+   return `<button type="button" class="node" style="left:${t.x/3.6}%;top:${t.y/2.68}%" data-node="${k}" ${usable?`data-active aria-pressed="${selected===k}"`:'disabled'} ${here?'aria-current="location"':''}><span class="icon" aria-hidden="true">${t.icon}</span><span>${t.name}</span></button>`;
+ }).join('');
+}
+const eventText=({id,reason})=>{
+ const p=parcel(id);
+ if(reason==='delivered')return p.icon+' '+p.name+'をお届け。';
+ if(reason==='broken')return p.icon+' 石段の坂でケーキが崩れた。';
+ return p.icon+' '+p.name+'は締切に間に合わなかった。';
+};
+const forecast=({id,reason})=>{
+ const p=parcel(id);
+ if(reason==='delivered')return p.icon+' '+p.name+'を届けられます。';
+ if(reason==='broken')return p.icon+' この坂を通るとケーキが崩れます。';
+ return p.icon+' '+p.name+'の締切を過ぎます。';
+};
+function render(){
+ const over=finished(state),links=choices(state),move=links.find(l=>l.to===selected),at=town[state.at],count=delivered(state);
+ sections.time.textContent=clock(state.time);sections.current.textContent=at.icon+' '+at.name;sections.counter.textContent=count+' / 3';
+ sections.parcels.innerHTML=parcels.map(p=>`<li data-state="${state.status[p.id]}"><strong>${p.icon} ${p.name}</strong><span>${town[p.place].name}<br>${clock(p.due)}まで</span><small>${statusNames[state.status[p.id]]}</small></li>`).join('');
+ sections.map.innerHTML=roadMap(links);
+ sections.options.innerHTML=links.map(l=>`<button type="button" class="option" data-option="${l.to}" aria-pressed="${l.to===selected}"><span>${town[l.to].icon} ${town[l.to].name}</span><small>${l.rough?'石段 · ':''}${l.minutes}分</small></button>`).join('');
+ sections.preview.innerHTML=move?`<p><strong>${town[move.to].name}に ${clock(move.time)} 着</strong>（＋${move.minutes}分）</p>${move.events.map(e=>`<p class="${e.reason==='delivered'?'success':'warning'}">${forecast(e)}</p>`).join('')}<button class="primary" id="go" type="button">この道を進む</button>`:'';
+ sections.event.textContent=notice||(state.events.length?state.events.map(eventText).join(' '):over?'もう一度、別の道も試せるよ。':'荷物は着いたら自動で渡します。');
+ sections.undo.disabled=past.length===0;sections.result.hidden=!over;
+ sections.result.innerHTML=over?`<h2 tabindex="-1">${count===3?'3つともお届け！':'今夜の配達はおしまい'}</h2><p>${count} / 3 件お届け · ${clock(state.time)} に終了</p><p>${count===3?'おつかれさま。灯りがひとつずつ消えていくね。':'一手ずつ戻すと、別の道でやり直せるよ。'}</p>`:'';
+}
+get('game').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const next=b.dataset.node??b.dataset.option;
+ if(rom.has(next)&&choices(state).some(m=>m.to===next)){
+   selected=next;notice='';render();
+   get('go')?.focus({preventScroll:true});
+   if(b.dataset.node)sections.preview.scrollIntoView({block:'nearest'});
+   return;
+ }
+ if(b.id==='go'&&selected){
+   const newState=step(state,selected);if(!newState)return;
+   past.push(state);state=newState;selected=null;notice='';render();
+   if(finished(state))sections.result.querySelector('h2').focus();
+   else sections.options.querySelector('button')?.focus({preventScroll:true});
+ }else if(b.id==='undo'&&past.length){
+   state=past.pop();selected=null;notice='一手戻したよ。違う道を選べます。';render();
+ }else if(b.id==='restart'){
+   state=start();past=[];selected=null;notice='パン屋から配達をやり直します。';render();
+ }
+});
+render();
