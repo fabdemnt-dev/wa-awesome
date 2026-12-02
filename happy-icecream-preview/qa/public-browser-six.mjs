@@ -15,7 +15,7 @@ try{
  const [host,...guests]=pages;
  const names=['確認いち','確認に','確認さん','確認よん','確認ご','確認ろく'];
  await host.goto(base+'/play/');
- await host.getByRole('link',{name:'おもちゃ箱に戻る'}).waitFor();
+ await host.getByRole('link',{name:'← 🎪 おもちゃ箱へ戻る'}).waitFor();
  await host.getByRole('textbox',{name:'なまえ'}).fill(names[0]);
  const players=host.getByRole('combobox',{name:'人数'});
  assert.deepEqual(await players.locator('option').allTextContents(),['選んでね','2人','3人','4人','5人','6人']);

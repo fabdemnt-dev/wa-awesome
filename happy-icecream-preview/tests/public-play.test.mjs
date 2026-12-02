@@ -23,7 +23,8 @@ test('public 2–6 player entry is independent of the protected preview',async t
   assert.match(html,/<body data-public-play data-public-max-players="6" data-public-default-rounds="3" data-public-max-rounds="8">/);
   assert.match(html,/href="\/play\/style.css"/);
   assert.match(html,/src="\/play\/app.js"/);
-  assert.match(html,/おもちゃ箱に戻る/);
+  assert.match(html,/<nav [^>]*><a class="title-return-link" href="https:\/\/fabdemnt-dev\.github\.io\/wa-awesome\/toybox\/">← 🎪 おもちゃ箱へ戻る<\/a><\/nav><header>/);
+  assert.equal((html.match(/おもちゃ箱へ戻る/g)||[]).length,1);
   assert.match(await (await fetch(url+'/')).text(),/試遊の合言葉/);
   assert.equal((await fetch(url+'/play/invite-gate.mjs')).status,404);
   assert.equal((await post('/api/create',cfg)).status,401);

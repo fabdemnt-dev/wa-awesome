@@ -57,9 +57,10 @@ export function makeServer({now=()=>Date.now(), countdownMs=2400, anticipationMs
           .replace('ハッピーアイスクリーム｜ローカル試作','ハッピーアイスクリーム｜おもちゃ箱')
           .replace('ローカル通信試作',`オンライン · 2〜${PUBLIC_MAX_PLAYERS}人`)
           .replace('href="/"','href="/play/"')
+          .replace('<header>','<nav class="title-navigation" aria-label="ゲーム外への移動"><a class="title-return-link" href="https://fabdemnt-dev.github.io/wa-awesome/toybox/">← 🎪 おもちゃ箱へ戻る</a></nav><header>')
           .replace('href="/style.css"','href="/play/style.css"')
           .replace('src="/app.js"','src="/play/app.js"')
-          .replace(/<footer>[^<]*(?:<br>[^<]*)?<\/footer>/,`<footer>オンラインで2〜${PUBLIC_MAX_PLAYERS}人、${PUBLIC_DEFAULT_ROUNDS}〜${PUBLIC_MAX_ROUNDS}ラウンド（初期設定は${PUBLIC_DEFAULT_ROUNDS}）。部屋と結果は長期保存されません。<br><a href="https://fabdemnt-dev.github.io/wa-awesome/toybox/">おもちゃ箱に戻る</a></footer>`)
+          .replace(/<footer>[^<]*(?:<br>[^<]*)?<\/footer>/,`<footer>オンラインで2〜${PUBLIC_MAX_PLAYERS}人、${PUBLIC_DEFAULT_ROUNDS}〜${PUBLIC_MAX_ROUNDS}ラウンド（初期設定は${PUBLIC_DEFAULT_ROUNDS}）。部屋と結果は長期保存されません。</footer>`)
           :gate&&file==='index.html'?content
           .replace('<body>','<body data-invite-preview>')
           .replace('ハッピーアイスクリーム｜ローカル試作','ハッピーアイスクリーム｜招待制の試遊')
