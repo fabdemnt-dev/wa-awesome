@@ -41,3 +41,5 @@ main{padding-block:12px 24px}.hud{display:grid;grid-template-columns:1fr 1.24fr 
 
 .title-navigation{position:relative;z-index:1;text-align:left}
 .title-return-link{display:inline-flex;align-items:center;min-height:44px;padding:.45rem 0;color:#fff0d0;font-size:.82rem;font-weight:700;text-decoration-color:currentColor;text-underline-offset:.25em}
+
+.mast .genre-label{position:relative;z-index:1;margin:0;color:#e2dafa;font-size:.72rem;font-weight:800;letter-spacing:.12em}
