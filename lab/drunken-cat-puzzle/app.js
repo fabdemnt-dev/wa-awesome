@@ -1,4 +1,4 @@
-// Build: build-id-366 · PR #366
+// Build: lab-6-stages-1
 import {
   cloneState,
   createSession,
@@ -7,7 +7,7 @@ import {
   resetSession,
   STAGES,
   undoMove,
-} from "./engine.js";
+} from "./engine.js?v=lab-6-stages-1";
 import { createGesture, isTapGesture, moveGesture } from "./controls.js?v=build-id-366";
 
 const board = document.querySelector("#board");
@@ -21,6 +21,18 @@ const message = document.querySelector("#message");
 const undoButton = document.querySelector("#undo");
 const resetButton = document.querySelector("#reset");
 const nextButton = document.querySelector("#next-stage");
+const stagePicker = document.querySelector("#stage-picker");
+const stageOptions = document.querySelector("#stage-options");
+const clearCount = document.querySelector("#clear-count");
+const clearKey = "wa-awesome:drunken-cat:cleared-v1";
+const clearedStages = new Set();
+try {
+  const stored = JSON.parse(window.localStorage.getItem(clearKey) ?? "[]");
+  if (Array.isArray(stored)) for (const id of stored) {
+    if (STAGES.some((stage) => stage.id === id)) clearedStages.add(id);
+  }
+} catch { /* Progress still works in this tab when storage is unavailable. */ }
+
 const directionButtons = document.querySelectorAll("[data-direction]");
 
 let stageIndex = 0;
@@ -43,9 +55,34 @@ function at(position, x, y) {
   return Boolean(position && position.x === x && position.y === y);
 }
 
+const stageButtons = STAGES.map((stage, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "stage-choice";
+  button.dataset.stageIndex = String(index);
+  button.addEventListener("click", () => {
+    if (stageIndex !== index) openStage(index);
+    stagePicker.open = false;
+    stagePicker.querySelector("summary")?.focus({ preventScroll: true });
+  });
+  stageOptions.append(button);
+  return button;
+});
+
 function render() {
   const { state, history } = session;
   const stage = STAGES[state.stageIndex];
+  if (state.cleared && !clearedStages.has(stage.id)) {
+    clearedStages.add(stage.id);
+    try { window.localStorage.setItem(clearKey, JSON.stringify([...clearedStages])); } catch { /* optional */ }
+  }
+  clearCount.textContent = `${clearedStages.size} / ${STAGES.length} クリア`;
+  stageButtons.forEach((button, index) => {
+    const info = STAGES[index];
+    button.textContent = `${info.id} · ${info.name}${clearedStages.has(info.id) ? " ✓" : ""}`;
+    button.setAttribute("aria-pressed", String(stageIndex === index));
+    if (clearedStages.has(info.id)) button.setAttribute("aria-label", `${info.id} · ${info.name}（クリア済み）`);
+  });
   board.style.setProperty("--columns", state.width);
   board.replaceChildren();
 
@@ -91,7 +128,9 @@ function render() {
   catStatus.textContent = state.cleared ? "落下！" : state.catState === "drunk" ? "酔っぱらい" : "素面";
   catStatus.dataset.state = state.cleared ? "cleared" : state.catState;
   hint.textContent = stage.hint;
-  message.textContent = eventMessages[state.event] ?? eventMessages.start;
+  message.textContent = state.cleared && clearedStages.size === STAGES.length
+    ? `全${STAGES.length}ステージクリア！ おつかれさま。`
+    : eventMessages[state.event] ?? eventMessages.start;
   undoButton.disabled = history.length === 0;
   directionButtons.forEach((button) => { button.disabled = state.cleared; });
   nextButton.hidden = !state.cleared;
@@ -206,11 +245,15 @@ resetButton.addEventListener("click", () => {
   render();
 });
 
-nextButton.addEventListener("click", () => {
+function openStage(index) {
   finishGesture();
-  stageIndex = (stageIndex + 1) % STAGES.length;
+  stageIndex = index;
   session = createSession(stageIndex);
   render();
+}
+
+nextButton.addEventListener("click", () => {
+  openStage((stageIndex + 1) % STAGES.length);
   document.querySelector(".stage-card").scrollIntoView({ block: "start", behavior: "smooth" });
 });
 

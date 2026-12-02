@@ -1,10 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const solutions = [
-  ['right', 'right', 'right'],
-  ['right', 'right', 'down', 'down'],
-  ['right', 'down', 'down', 'down', 'down', 'right', 'right', 'right', 'up', 'up', 'up', 'up'],
-];
+import { STAGES } from "../../lab/drunken-cat-puzzle/engine.js";
 
 async function openGame(page) {
   const errors = [];
@@ -27,14 +23,14 @@ async function openGame(page) {
 }
 
 async function solve(page, stage) {
-  for (const direction of solutions[stage]) await page.locator(`[data-direction="${direction}"]`).click();
+  for (const direction of STAGES[stage].solution) await page.locator(`[data-direction="${direction}"]`).click();
   await expect(page.locator('#cat-status')).toHaveText('落下！');
 }
 
 async function stageTwo(page) {
   await solve(page, 0);
   await page.locator('#next-stage').click();
-  await expect(page.locator('#stage-number')).toHaveText('2 / 3');
+  await expect(page.locator('#stage-number')).toHaveText('2 / 6');
   await page.locator('#board').scrollIntoViewIfNeeded();
 }
 
@@ -46,9 +42,9 @@ async function geometry(page) {
   return { x: box.x + box.width * 0.35, y: box.y + box.height * 0.35, t: Math.max(30, box.width / 6 * 0.82) };
 }
 
-test('three stages render without horizontal overflow and clear with one-cell buttons', async ({ page }, testInfo) => {
+test('six stages render without horizontal overflow and clear with one-cell buttons', async ({ page }, testInfo) => {
   const check = await openGame(page);
-  for (let stage = 0; stage < 3; stage += 1) {
+  for (let stage = 0; stage < STAGES.length; stage += 1) {
     const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
     for (const button of await page.locator('[data-direction]').all()) {
@@ -59,9 +55,10 @@ test('three stages render without horizontal overflow and clear with one-cell bu
     await page.screenshot({ path: testInfo.outputPath(`stage-${stage + 1}.png`), fullPage: true });
     await solve(page, stage);
     await expect(page.locator('[data-direction]:disabled')).toHaveCount(4);
+    if (stage === STAGES.length - 1) await expect(page.locator("#message")).toContainText("全6ステージクリア");
     await page.locator('#next-stage').click();
   }
-  await expect(page.locator('#stage-number')).toHaveText('1 / 3');
+  await expect(page.locator('#stage-number')).toHaveText('1 / 6');
   check();
 });
 
@@ -145,5 +142,19 @@ test('Chromium touch turns, stops, cancels and taps without double movement', as
   await touch('touchEnd');
   await expect(page.locator('#move-count')).toHaveText('2');
   await client.detach();
+  check();
+});
+
+test('stage picker lets players skip to a later puzzle and keeps cleared marks after reload', async ({ page }) => {
+  const check = await openGame(page);
+  await page.locator('#stage-picker summary').click();
+  await page.locator('[data-stage-index="5"]').click();
+  await expect(page.locator('#stage-number')).toHaveText('6 / 6');
+  await solve(page, 5);
+  await expect(page.locator('#clear-count')).toHaveText('1 / 6 クリア');
+  await page.reload();
+  await expect(page.locator('#stage-number')).toHaveText('1 / 6');
+  await page.locator('#stage-picker summary').click();
+  await expect(page.locator('[data-stage-index="5"]')).toHaveAccessibleName(/クリア済み/);
   check();
 });

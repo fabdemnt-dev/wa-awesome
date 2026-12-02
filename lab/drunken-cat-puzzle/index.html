@@ -5,21 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#33264a">
   <meta name="robots" content="noindex, nofollow">
-  <title>ほろよいネコと動く穴｜最小試作</title>
-  <link rel="stylesheet" href="./style.css?v=build-id-366">
+  <title>ほろよいネコと動く穴｜ラボ版</title>
+  <link rel="stylesheet" href="./style.css?v=lab-6-stages-1">
 </head>
 <body>
   <main class="game-shell">
+    <nav class="title-navigation" aria-label="ゲーム外への移動"><a class="title-return-link" href="../../toybox/">← 🎪 おもちゃ箱へ戻る</a></nav>
     <header class="hero">
-      <p class="prototype-label">ORIGINAL PUZZLE PROTOTYPE</p>
+      <p class="prototype-label">ORIGINAL PUZZLE</p>
       <h1>ほろよいネコと動く穴</h1>
       <p>穴を動かして、逃げるネコをお酒へ追い込もう。</p>
     </header>
 
+    <details class="stage-picker" id="stage-picker">
+      <summary>ステージを選ぶ <span id="clear-count" class="clear-count"></span></summary>
+      <div id="stage-options" class="stage-options" role="group" aria-label="ステージ一覧"></div>
+      <p class="picker-note">好きな面を選べます。別の面を選ぶと盤面は最初からになります。</p>
+    </details>
+
     <section class="status-card" aria-label="ゲーム状況">
       <div>
         <span class="status-label">STAGE</span>
-        <strong id="stage-number">1 / 3</strong>
+        <strong id="stage-number">1 / 6</strong>
       </div>
       <div>
         <span class="status-label">手数</span>
@@ -79,7 +86,7 @@
       <p>1マスずつ動かすなら矢印ボタン、穴の隣のマスのタップ、キーボードの矢印キー。連続ドラッグは「一手戻す」で操作開始前に戻せます。</p>
     </details>
   </main>
-  <p class="build-id" aria-label="ビルド識別番号">Build: build-id-366 · PR #366</p>
-  <script type="module" src="./app.js?v=build-id-366"></script>
+  <p class="build-id" aria-label="ビルド識別番号">Build: lab-6-stages-1</p>
+  <script type="module" src="./app.js?v=lab-6-stages-1"></script>
 </body>
 </html>

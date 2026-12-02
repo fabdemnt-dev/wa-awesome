@@ -53,6 +53,62 @@ export const STAGES = Object.freeze([
       "right", "right", "up", "up", "up", "up",
     ]),
   }),
+  Object.freeze({
+    id: 4,
+    name: "裏路地のおいかけっこ",
+    hint: "壁の向こうへ回り込んで、ネコを別の向きにも動かそう。",
+    map: Object.freeze([
+      "#######",
+      "#....##",
+      "#.A.C.#",
+      "#H..#.#",
+      "#.....#",
+      "#######",
+    ]),
+    solution: Object.freeze([
+      "right", "right", "down", "right", "right", "up",
+      "up", "left", "left", "left",
+    ]),
+  }),
+  Object.freeze({
+    id: 5,
+    name: "ふたつの曲がり角",
+    hint: "ネコの逃げる先を一つ先まで見ながら、穴の立ち位置を変えよう。",
+    map: Object.freeze([
+      "########",
+      "#..A...#",
+      "#.#.H..#",
+      "#....#.#",
+      "#..C...#",
+      "##...###",
+      "########",
+    ]),
+    solution: Object.freeze([
+      "down", "down", "down", "left", "left", "up",
+      "left", "up", "down", "right", "right", "up",
+      "up", "up",
+    ]),
+  }),
+  Object.freeze({
+    id: 6,
+    name: "月夜の迷い道",
+    hint: "すぐに追いかけるより、ネコが通れる道を先に見つけてみよう。",
+    map: Object.freeze([
+      "########",
+      "###....#",
+      "#.C....#",
+      "#....#.#",
+      "#....#.#",
+      "#H..A.##",
+      "#...#..#",
+      "########",
+    ]),
+    solution: Object.freeze([
+      "up", "up", "up", "right", "right", "up",
+      "right", "right", "right", "down", "up", "left",
+      "left", "down", "down", "down", "down",
+    ]),
+  }),
 ]);
 
 function point(x, y) {
