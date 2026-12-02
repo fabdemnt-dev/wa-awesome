@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#151d38">
 <title>おやすみ配達便｜ラボ</title>
-<link rel="stylesheet" href="./style.css?v=1">
+<link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
 <header class="mast"><div class="wrap">
@@ -16,6 +16,11 @@
 </div></header>
 <main class="wrap" id="game">
  <noscript><p>遊ぶにはブラウザーのJavaScriptを有効にしてね。</p></noscript>
+ <nav class="mode-switch" aria-label="配達モード">
+   <button id="tutorial" type="button" aria-pressed="true">チュートリアル</button>
+   <button id="random" type="button" aria-pressed="false">おまかせ配達</button>
+ </nav>
+ <p id="mission-label" class="mission-label" aria-live="polite">固定コース・夜の街</p>
  <div class="hud">
    <div><span class="caption">いまの時刻</span><strong id="time">19:48</strong></div>
    <div><span class="caption">いまいる場所</span><strong id="current">🥖 パン屋</strong></div>
@@ -38,15 +43,17 @@
    <div class="controls">
     <button id="undo" class="text-btn" type="button" disabled>↶ 一手戻す</button>
     <button id="restart" class="text-btn" type="button">はじめから</button>
+    <button id="next-mission" class="text-btn next" type="button" hidden>次の問題</button>
    </div>
   </section>
  </div>
  <details class="rules"><summary>あそびかた</summary>
   <p>道を選んで「この道を進む」を押すと、表示の分だけ時計が進みます。考えている間は時間が減りません。</p>
+  <p>「おまかせ配達」では締切や通れる道が変わります。「この問題をやり直す」は同じ問題。「次の問題」を押すと別の問題に進みます。</p>
   <p>届け先に着くと自動で配達。締切ぴったりでもOKです。石段の坂を通ると、まだ持っているケーキが崩れます。一手ずつ戻して、別の道を試しても大丈夫。</p>
  </details>
- <p class="foot">夜の街・ステージ1</p>
+ <p class="foot">わくわくラボ・ひとり用ルートパズル</p>
 </main>
-<script type="module" src="./game.js?v=1"></script>
+<script type="module" src="./game.js?v=2"></script>
 </body>
 </html>

@@ -1,16 +1,20 @@
-import {town,roads,parcels,statusNames,clock,start,finished,delivered,choices,step} from './engine.js?v=1';
+import {town,roads,roadKey,tutorial,statusNames,clock,start,finished,delivered,choices,step} from './engine.js?v=2';
+import {missions,readHistory,saveHistory,draw} from './missions.js?v=2';
 const get=id=>document.getElementById(id);
-const sections=Object.fromEntries(['time','current','counter','parcels','map','options','preview','event','undo','restart','result'].map(k=>[k,get(k)]));
-const parcel=id=>parcels.find(p=>p.id===id);
+const sections=Object.fromEntries(['tutorial','random','next-mission','mission-label','time','current','counter','parcels','map','options','preview','event','undo','restart','result'].map(k=>[k,get(k)]));
+const parcel=id=>state.stage.parcels.find(p=>p.id===id);
 const rom=new Set(Object.keys(town));
-let state=start(), past=[], selected=null, notice='';
+let storage;try{storage=window.localStorage;}catch{/* private storage is optional */}
+let state=start(), past=[], selected=null, notice='', history=readHistory(storage);
 function roadMap(links){
  const way=new Set(state.route.slice(1).map((k,i)=>[k,state.route[i]].sort().join(':')));
  const active=new Set(links.map(l=>l.to));
- const lines=roads.map(([a,b,min,x,y,rough])=>{
+ const lines=roads.map(road=>{
+   const [a,b,min,x,y,rough]=road;
+   const closed=state.stage.closed.includes(roadKey(road));
    const A=town[a],B=town[b],used=way.has([a,b].sort().join(':')),lit=(a===state.at&&active.has(b))||(b===state.at&&active.has(a));
-   const color=rough?'#ffb275':lit?'#acc5fb':used?'#a3e9bd':'#7184ad';
-   return `<g><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#172242" stroke-width="8" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${color}" stroke-width="${lit?4.2:2.7}" stroke-linecap="round" ${rough?'stroke-dasharray="5 5"':''}/><circle cx="${x}" cy="${y}" r="9" fill="#141e3a" stroke="${color}" stroke-width=".7"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="${rough?'#ffcf85':'#f8ecdd'}" font-size="11" font-weight="800">${min}</text></g>`;
+   const color=closed?'#a881aa':rough?'#ffb275':lit?'#acc5fb':used?'#a3e9bd':'#7184ad';
+   return `<g><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#172242" stroke-width="8" stroke-linecap="round"/><line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${color}" stroke-width="${lit?4.2:2.7}" stroke-linecap="round" ${closed?'stroke-dasharray="2 5"':rough?'stroke-dasharray="5 5"':''}/><circle cx="${x}" cy="${y}" r="9" fill="#141e3a" stroke="${color}" stroke-width=".7"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="${closed?'#ffc1cd':rough?'#ffcf85':'#f8ecdd'}" font-size="11" font-weight="800">${closed?'×':min}</text></g>`;
  }).join('');
  const lights=Array.from({length:31},(_,i)=>`<circle cx="${9+(i*67)%340}" cy="${13+(i*41)%244}" r="${i%3===0?1.4:.8}" fill="${i%3===0?'#f1c780':'#90a4d7'}" opacity=".55"/>`).join('');
  return `<svg viewBox="0 0 360 268" aria-hidden="true"><defs><pattern id="street-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#8292bc" opacity=".13"/></pattern></defs><rect width="360" height="268" fill="url(#street-grid)"/><path d="M125 -15 Q178 16 179 48 T195 112 Q227 157 216 205 T222 280" stroke="#3b5284" stroke-width="27" fill="none" opacity=".6"/><path d="M125 -15 Q178 16 179 48 T195 112 Q227 157 216 205 T222 280" stroke="#6175aa" stroke-width="1" fill="none" opacity=".5"/>${lights}${lines}</svg>`+Object.entries(town).map(([k,t])=>{
@@ -31,18 +35,38 @@ const forecast=({id,reason})=>{
  return p.icon+' '+p.name+'の締切を過ぎます。';
 };
 function render(){
+ const random=state.stage!==tutorial;
  const over=finished(state),links=choices(state),move=links.find(l=>l.to===selected),at=town[state.at],count=delivered(state);
+ sections.tutorial.setAttribute('aria-pressed',String(!random));sections.random.setAttribute('aria-pressed',String(random));
+ sections['next-mission'].hidden=!random;
+ sections['mission-label'].textContent=random?`おまかせ配達 No.${state.stage.number} · 今の周回 ${history.seen.length} / ${missions.length}問`:'固定コース・夜の街';
+ sections.restart.textContent=random?'この問題をやり直す':'はじめから';
  sections.time.textContent=clock(state.time);sections.current.textContent=at.icon+' '+at.name;sections.counter.textContent=count+' / 3';
- sections.parcels.innerHTML=parcels.map(p=>`<li data-state="${state.status[p.id]}"><strong>${p.icon} ${p.name}</strong><span>${town[p.place].name}<br>${clock(p.due)}まで</span><small>${statusNames[state.status[p.id]]}</small></li>`).join('');
+ sections.parcels.innerHTML=state.stage.parcels.map(p=>`<li data-state="${state.status[p.id]}"><strong>${p.icon} ${p.name}</strong><span>${town[p.place].name}<br>${clock(p.due)}まで</span><small>${statusNames[state.status[p.id]]}</small></li>`).join('');
  sections.map.innerHTML=roadMap(links);
+ const legend=document.querySelector('.legend');
+ if(state.stage.closed.length&&!legend.querySelector('.closed'))legend.insertAdjacentHTML('beforeend','<span class="closed">× 通行止め</span>');
+ if(!state.stage.closed.length)legend.querySelector('.closed')?.remove();
  sections.options.innerHTML=links.map(l=>`<button type="button" class="option" data-option="${l.to}" aria-pressed="${l.to===selected}"><span>${town[l.to].icon} ${town[l.to].name}</span><small>${l.rough?'石段 · ':''}${l.minutes}分</small></button>`).join('');
  sections.preview.innerHTML=move?`<p><strong>${town[move.to].name}に ${clock(move.time)} 着</strong>（＋${move.minutes}分）</p>${move.events.map(e=>`<p class="${e.reason==='delivered'?'success':'warning'}">${forecast(e)}</p>`).join('')}<button class="primary" id="go" type="button">この道を進む</button>`:'';
  sections.event.textContent=notice||(state.events.length?state.events.map(eventText).join(' '):over?'もう一度、別の道も試せるよ。':'荷物は着いたら自動で渡します。');
  sections.undo.disabled=past.length===0;sections.result.hidden=!over;
  sections.result.innerHTML=over?`<h2 tabindex="-1">${count===3?'3つともお届け！':'今夜の配達はおしまい'}</h2><p>${count} / 3 件お届け · ${clock(state.time)} に終了</p><p>${count===3?'おつかれさま。灯りがひとつずつ消えていくね。':'一手ずつ戻すと、別の道でやり直せるよ。'}</p>`:'';
 }
+function reset(stage,txt=''){
+ state=start(stage);past=[];selected=null;notice=txt;render();
+}
+function nextMission(){
+ // Read back before drawing so a different tab's most recent draw is respected.
+ history=readHistory(storage)??history;
+ const next=draw(history);history=next.history;saveHistory(storage,history);
+ reset(next.stage,'締切と地図を確認して、配達の順番を考えよう。');
+}
 get('game').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.id==='tutorial'){if(state.stage!==tutorial)reset(tutorial);return;}
+ if(b.id==='random'){if(state.stage===tutorial)nextMission();return;}
+ if(b.id==='next-mission'){nextMission();return;}
  const next=b.dataset.node??b.dataset.option;
  if(rom.has(next)&&choices(state).some(m=>m.to===next)){
    selected=next;notice='';render();
@@ -58,7 +82,7 @@ get('game').addEventListener('click',e=>{
  }else if(b.id==='undo'&&past.length){
    state=past.pop();selected=null;notice='一手戻したよ。違う道を選べます。';render();
  }else if(b.id==='restart'){
-   state=start();past=[];selected=null;notice='パン屋から配達をやり直します。';render();
+   reset(state.stage,'パン屋から配達をやり直します。');
  }
 });
 render();
