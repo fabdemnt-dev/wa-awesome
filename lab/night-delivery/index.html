@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#151d38">
 <title>おやすみ配達便｜おもちゃ箱</title>
-<link rel="stylesheet" href="./style.css?v=5">
+<link rel="stylesheet" href="./style.css?v=6">
 </head>
 <body>
 <header class="mast"><div class="wrap">
@@ -19,8 +19,10 @@
  <nav class="mode-switch" aria-label="配達モード">
    <button id="tutorial" type="button" aria-pressed="true">チュートリアル</button>
    <button id="random" type="button" aria-pressed="false">おまかせ配達</button>
+   <button id="bakery-trial" type="button" aria-pressed="false">焼きたて便 <small>お試し</small></button>
  </nav>
  <p id="mission-label" class="mission-label" aria-live="polite">固定コース・夜の街</p>
+ <p id="pickup-brief" class="pickup-brief" hidden>🍰 ケーキはパン屋で19:55から受け取れます。早く着いたら、待つか別の用事を先に済ませるか選べます。</p>
  <div class="hud">
    <div><span class="caption">いまの時刻</span><strong id="time">19:48</strong></div>
    <div><span class="caption">いまいる場所</span><strong id="current">🥖 パン屋</strong></div>
@@ -66,12 +68,12 @@
   </section>
  </div>
  <details class="rules"><summary>あそびかた</summary>
-  <p>道を選んで「この道を進む」を押すと、表示の分だけ時計が進みます。考えている間は時間が減りません。</p>
+  <p>道を選んで「この道を進む」を押すと、表示の分だけ時計が進みます。考えている間は時間が減りません。「焼きたて便」で待つことを選んだときだけ、焼き上がりまで時計が進みます。</p>
   <p>「おまかせ配達」では締切や通れる道が変わります。「この問題をやり直す」は同じ問題。「次の問題」を押すと別の問題に進みます。</p>
   <p>届け先に着くと自動で配達。締切ぴったりでもOKです。石段の坂を通ると、まだ持っているケーキが崩れます。一手ずつ戻して、別の道を試しても大丈夫。</p>
  </details>
  <p class="foot">ひとり用ルートパズル</p>
 </main>
-<script type="module" src="./game.js?v=5"></script>
+<script type="module" src="./game.js?v=6"></script>
 </body>
 </html>
