@@ -434,3 +434,15 @@ test("おやすみかごはおもちゃ箱の1人用カードから開けて戻�
   const page = await readFile(new URL("../lab/drunken-cat-puzzle/index.html", import.meta.url), "utf8");
   assert.match(page, /href="\.\.\/\.\.\/toybox\/">← 🎪 おもちゃ箱へ戻る<\/a>/);
 });
+
+test("配達便ともふもふはゲームの種類をタイトルの直上にひとつ表示する", async () => {
+  for (const [path, marker, label, heading] of [
+    ["lab/night-delivery", '<header class="mast">', "ORIGINAL ROUTE PUZZLE", "おやすみ配達便"],
+    ["toybox/mofumofu-gathering", '<section class="screen active" id="titleScreen">', "BLUFFING CARD GAME", "もふもふ<br>大集合！"],
+  ]) {
+    const page = await readFile(new URL(`../${path}/index.html`, import.meta.url), "utf8");
+    const title = sourceBetween(page, marker, "</h1>");
+    assert.match(title, new RegExp(`<p class="genre-label" lang="en">${label}</p>\\s*<h1>${heading}$`));
+    assert.equal((page.match(/class="genre-label"/g) || []).length, 1);
+  }
+});
