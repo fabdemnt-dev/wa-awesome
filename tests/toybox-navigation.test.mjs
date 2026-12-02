@@ -93,7 +93,7 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
     ["深層採掘協定", "1〜4人用", "player-count--1-4"],
     ["もふもふ大集合！", "1〜6人用", "player-count--1-6"],
     ["星詠みの浮遊庭園", "1〜4人用", "player-count--1-4"],
-    ["ハッピーアイスクリーム", "2〜4人用", "player-count--2-4"],
+    ["ハッピーアイスクリーム", "2〜6人用", "player-count--2-6"],
   ];
 
   for (const [title, count, colorClass] of cards) {
@@ -109,8 +109,8 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
   assert.match(toybox, /\.player-count--1\s*\{[^}]*background:\s*#ecfdf5[^}]*color:\s*#166534/s);
   assert.match(toybox, /\.player-count--1-2\s*\{[^}]*background:\s*#f5f3ff[^}]*color:\s*#5b21b6/s);
   assert.match(toybox, /\.player-count--1-4\s*\{[^}]*background:\s*#fff7ed[^}]*color:\s*#9a3412/s);
-  assert.match(toybox, /\.player-count--1-6\s*\{[^}]*background:\s*#f5f3ff[^}]*color:\s*#5b21b6/s);
-  assert.match(toybox, /\.player-count--2-4\s*\{[^}]*background:\s*#ccfbf1[^}]*color:\s*#115e59/s);
+  assert.match(toybox, /\.player-count--1-6\s*\{[^}]*background:\s*#fce7f3[^}]*color:\s*#9d174d/s);
+  assert.match(toybox, /\.player-count--2-6\s*\{[^}]*background:\s*#ccfbf1[^}]*color:\s*#115e59/s);
   assert.doesNotMatch(toybox, /👤|👥/);
   assert.match(toybox, /\.card-panel\s*\{[^}]*position:\s*relative/s);
   assert.match(toybox, /\.player-count\s*\{[^}]*position:\s*absolute[^}]*top:\s*12px[^}]*right:\s*12px/s);
