@@ -17,6 +17,8 @@ export const promptBank = [
 ];
 const json = (res, status, body) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}); res.end(JSON.stringify(body)); };
 const PUBLIC_MAX_PLAYERS=6;
+const PUBLIC_DEFAULT_ROUNDS=3;
+const PUBLIC_MAX_ROUNDS=promptBank.length;
 const fail = (message, status=400) => Object.assign(new Error(message), {status});
 function boundedInteger(value,min,max) { if (!Number.isInteger(value)||value<min||value>max) throw fail(`試作の設定範囲は${min}〜${max}です。`); return value; }
 function name(value) { if (typeof value !== 'string') throw fail('名前を入力してください。'); const s=value.normalize('NFKC').trim(); if(!s||!s.replace(/[\u200B-\u200D\u2060\uFEFF]/gu,'').trim()||/[\u0000-\u001F\u007F]/u.test(s)||s.length>20) throw fail('名前は1〜20文字にしてください。'); return s; }
@@ -51,13 +53,13 @@ export function makeServer({now=()=>Date.now(), countdownMs=2400, anticipationMs
         res.writeHead(200,{'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"});
         const content=await readFile(new URL(file,import.meta.url),'utf8');
         const document=isPublic&&file==='index.html'?content
-          .replace('<body>',`<body data-public-play data-public-max-players="${PUBLIC_MAX_PLAYERS}">`)
+          .replace('<body>',`<body data-public-play data-public-max-players="${PUBLIC_MAX_PLAYERS}" data-public-default-rounds="${PUBLIC_DEFAULT_ROUNDS}" data-public-max-rounds="${PUBLIC_MAX_ROUNDS}">`)
           .replace('ハッピーアイスクリーム｜ローカル試作','ハッピーアイスクリーム｜おもちゃ箱')
           .replace('ローカル通信試作',`オンライン · 2〜${PUBLIC_MAX_PLAYERS}人`)
           .replace('href="/"','href="/play/"')
           .replace('href="/style.css"','href="/play/style.css"')
           .replace('src="/app.js"','src="/play/app.js"')
-          .replace(/<footer>[^<]*(?:<br>[^<]*)?<\/footer>/,`<footer>オンラインで2〜${PUBLIC_MAX_PLAYERS}人、全3ラウンド。部屋と結果は長期保存されません。<br><a href="https://fabdemnt-dev.github.io/wa-awesome/toybox/">おもちゃ箱に戻る</a></footer>`)
+          .replace(/<footer>[^<]*(?:<br>[^<]*)?<\/footer>/,`<footer>オンラインで2〜${PUBLIC_MAX_PLAYERS}人、${PUBLIC_DEFAULT_ROUNDS}〜${PUBLIC_MAX_ROUNDS}ラウンド（初期設定は${PUBLIC_DEFAULT_ROUNDS}）。部屋と結果は長期保存されません。<br><a href="https://fabdemnt-dev.github.io/wa-awesome/toybox/">おもちゃ箱に戻る</a></footer>`)
           :gate&&file==='index.html'?content
           .replace('<body>','<body data-invite-preview>')
           .replace('ハッピーアイスクリーム｜ローカル試作','ハッピーアイスクリーム｜招待制の試遊')
@@ -71,7 +73,9 @@ export function makeServer({now=()=>Date.now(), countdownMs=2400, anticipationMs
       if(path==='/api/create') {
         for(const [key,r] of rooms)if(now()-r.createdAt>roomTtlMs)rooms.delete(key);
         if(rooms.size>=(isPublic?40:100))throw fail('部屋がいっぱいです。時間をおいてもう一度試してください。',429);
-        const capacity=boundedInteger(b.players,2,isPublic?PUBLIC_MAX_PLAYERS:12),totalRounds=boundedInteger(b.rounds,isPublic?3:1,isPublic?3:20);
+        const capacity=boundedInteger(b.players,2,isPublic?PUBLIC_MAX_PLAYERS:12),totalRounds=isPublic
+          ?boundedInteger(b.rounds===undefined?PUBLIC_DEFAULT_ROUNDS:b.rounds,PUBLIC_DEFAULT_ROUNDS,PUBLIC_MAX_ROUNDS)
+          :boundedInteger(b.rounds,1,20);
         const playerName=name(b.name),token=randomBytes(24).toString('hex');
         if(isPublic){
           const at=now();

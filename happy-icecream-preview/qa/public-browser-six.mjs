@@ -20,6 +20,9 @@ try{
  const players=host.getByRole('combobox',{name:'人数'});
  assert.deepEqual(await players.locator('option').allTextContents(),['選んでね','2人','3人','4人','5人','6人']);
  await players.selectOption('6');
+ const rounds=host.getByRole('combobox',{name:'ラウンド数'});
+ assert.equal(await rounds.inputValue(),'3');
+ assert.deepEqual(await rounds.locator('option').allTextContents(),['3ラウンド','4ラウンド','5ラウンド','6ラウンド','7ラウンド','8ラウンド']);
  await host.getByRole('button',{name:/この設定で部屋をつくる/}).click();
  const code=await host.locator('.room-code').innerText();
  assert.match(code,/^[A-F0-9]{12}$/);
@@ -54,5 +57,13 @@ try{
  }
  await host.getByRole('button',{name:'同じメンバーでもう一回'}).click();
  await Promise.all(pages.map(p=>p.getByRole('heading',{name:'いま、会いたいのは？'}).waitFor()));
+ const alternate=await browser.newPage({viewport:{width:320,height:760},isMobile:true,hasTouch:true});
+ await alternate.goto(base+'/play/');
+ await alternate.getByRole('textbox',{name:'なまえ'}).fill('長め確認');
+ await alternate.getByRole('combobox',{name:'人数'}).selectOption('2');
+ await alternate.getByRole('combobox',{name:'ラウンド数'}).selectOption('8');
+ await alternate.getByRole('button',{name:/この設定で部屋をつくる/}).click();
+ await alternate.getByText(/全8ラウンド/).waitFor();
+ assert.equal(await alternate.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  console.log('6 independent 320px mobile viewports, 3 rounds, three pairs, different answers, synchronized scores; no name/score overlap or horizontal overflow');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
