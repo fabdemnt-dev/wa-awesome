@@ -94,6 +94,7 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
     ["もふもふ大集合！", "1〜6人用", "player-count--1-6"],
     ["星詠みの浮遊庭園", "1〜4人用", "player-count--1-4"],
     ["ハッピーアイスクリーム", "2〜6人用", "player-count--2-6"],
+    ["よりみち商店街", "1〜4人用", "player-count--1-4"],
   ];
 
   for (const [title, count, colorClass] of cards) {
@@ -102,7 +103,7 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
   }
 
   assert.equal((toybox.match(/class="player-count /g) || []).length, cards.length);
-  assert.equal((toybox.match(/player-count--1-4">1〜4人用/g) || []).length, 3);
+  assert.equal((toybox.match(/player-count--1-4">1〜4人用/g) || []).length, 4);
   assert.equal((toybox.match(/player-count--1-2">1〜2人用/g) || []).length, 1);
   assert.equal((toybox.match(/player-count--1-6">1〜6人用/g) || []).length, 1);
   assert.equal((toybox.match(/player-count--1">1人用/g) || []).length, 2);
@@ -386,4 +387,13 @@ test("双影のタイトルカードとフッターは縦配置を維持する",
   assert.match(twinShadowCaskets, /@media \(max-width:\s*760px\)[\s\S]*?\.title-layout\s*\{[^}]*grid-template-columns:\s*1fr/s);
   assert.match(titleScreen, /<p class="eyebrow">ORIGINAL DEDUCTION GAME<\/p>/);
   assert.match(twinShadowCaskets, /<a class="back-link" href="\.\.\/toybox\/">← 🎪 おもちゃ箱へ戻る<\/a>/);
+});
+
+test("よりみち商店街のおもちゃ箱カードと戻るリンクは対応する", async () => {
+  const card = toybox.match(/<a href="\.\.\/lab\/shopping-street\/"[^>]*>[\s\S]*?<\/a>/)?.[0] || "";
+  assert.match(card, /☕ よりみち商店街/);
+  assert.match(card, /同じ端末/);
+  assert.match(card, /CPUの人数/);
+  const landing = await readFile(new URL("../lab/shopping-street/index.html", import.meta.url), "utf8");
+  assert.match(landing, /href="\.\.\/\.\.\/toybox\/">おもちゃ箱へ戻る/);
 });
