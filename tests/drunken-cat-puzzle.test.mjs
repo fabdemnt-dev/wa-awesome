@@ -73,9 +73,9 @@ test("お酒で酔い、消費後は逃げず、穴へ落ちるとクリアす�
   assert.equal(cleared.event, "cat-fell");
 });
 
-test("6ステージすべてに実際にクリアできる解法がある", () => {
-  assert.equal(STAGES.length, 6);
-  assert.deepEqual(STAGES.map((_, i) => findSolution(i)?.length), [3, 4, 12, 10, 14, 17]);
+test("10ステージすべてに実際にクリアできる解法がある", () => {
+  assert.equal(STAGES.length, 10);
+  assert.deepEqual(STAGES.map((_, i) => findSolution(i)?.length), [3, 4, 12, 10, 14, 17, 14, 18, 20, 26]);
   STAGES.forEach((stage, index) => {
     const solution = stage.solution.length ? stage.solution : findSolution(index);
     assert.ok(solution, `STAGE ${stage.id} has no solution`);
@@ -112,7 +112,8 @@ test("試作ページは必要な操作UIとスマホ向け設定を持ち、認
     assert.match(html, new RegExp(`data-direction="${direction}"`));
   }
   assert.match(html, /遊び方/);
-  assert.match(html, /ほろよいネコとおやすみかご/);
+  assert.match(html, /<title>ほろよいネコとおやすみかご/);
+  assert.ok(html.includes("<h1><span>ほろよいネコと</span><wbr><span>おやすみかご</span></h1>"));
   assert.match(html, /マスにかごを寄せると、ネコが自分から入って丸まります/);
   assert.match(script, /かごで眠っているネコ/);
   assert.doesNotMatch(html + script + engine, /穴|落下|落とした/);
@@ -130,12 +131,12 @@ test("試作ページは必要な操作UIとスマホ向け設定を持ち、認
   assert.match(css, /touch-action:\s*none/);
   assert.match(css, /min-height:\s*48px/);
   for (const source of [html, script, css]) {
-    assert.match(source, /Build: lab-sleepy-basket-1/);
+    assert.match(source, /Build: lab-sleepy-basket-10/);
     assert.doesNotMatch(source, /controls-preview|未公開検証版/);
   }
-  assert.match(html, /style\.css\?v=lab-sleepy-basket-1/);
-  assert.match(html, /app\.js\?v=lab-sleepy-basket-1/);
-  assert.match(script, /engine\.js\?v=lab-sleepy-basket-1/);
+  assert.match(html, /style\.css\?v=lab-sleepy-basket-10/);
+  assert.match(html, /app\.js\?v=lab-sleepy-basket-10/);
+  assert.match(script, /engine\.js\?v=lab-sleepy-basket-10/);
   assert.match(controls, /Build: build-id-366 · PR #366/);
   assert.match(script, /controls\.js\?v=build-id-366/);
 });
