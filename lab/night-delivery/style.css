@@ -34,6 +34,8 @@ main{padding-block:12px 24px}.hud{display:grid;grid-template-columns:1fr 1.24fr 
 
 .mode-switch{grid-template-columns:repeat(3,minmax(0,1fr));max-width:510px}
 .mode-switch button{font-size:clamp(.68rem,3.4vw,.86rem);padding-inline:3px}
-.mode-switch small{display:block;font-size:.69em;font-weight:700}
+.bakery-courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:510px;gap:6px;margin-top:7px}
+.bakery-courses button{min-height:44px;min-width:0;padding:4px;border:1px solid #7888b2;border-radius:8px;background:#252d4b;color:#ebdff7;font-size:clamp(.7rem,3.1vw,.84rem);font-weight:750}
+.bakery-courses button[aria-pressed=true]{background:#dfd0f3;color:#2f2147;border-color:#efe2ff}
 .pickup-brief{margin:0 0 9px;border:1px solid #95796a;background:#353047;color:#ffe0ae;border-radius:9px;padding:7px 9px;font-size:.78rem;line-height:1.55}
 .parcels li[data-state=pickup]{border-color:#b69b75;background:#38304b;color:#ffdfab}

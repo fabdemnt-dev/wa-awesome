@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#151d38">
 <title>おやすみ配達便｜おもちゃ箱</title>
-<link rel="stylesheet" href="./style.css?v=6">
+<link rel="stylesheet" href="./style.css?v=8">
 </head>
 <body>
 <header class="mast"><div class="wrap">
@@ -19,10 +19,11 @@
  <nav class="mode-switch" aria-label="配達モード">
    <button id="tutorial" type="button" aria-pressed="true">チュートリアル</button>
    <button id="random" type="button" aria-pressed="false">おまかせ配達</button>
-   <button id="bakery-trial" type="button" aria-pressed="false">焼きたて便 <small>お試し</small></button>
+   <button id="bakery-mode" type="button" aria-pressed="false">焼きたて便</button>
  </nav>
+ <div class="bakery-courses" id="bakery-courses" role="group" aria-label="焼きたて便のコース" hidden></div>
  <p id="mission-label" class="mission-label" aria-live="polite">固定コース・夜の街</p>
- <p id="pickup-brief" class="pickup-brief" hidden>🍰 ケーキはパン屋で19:55から受け取れます。早く着いたら、待つか別の用事を先に済ませるか選べます。</p>
+ <p id="pickup-brief" class="pickup-brief" hidden></p>
  <div class="hud">
    <div><span class="caption">いまの時刻</span><strong id="time">19:48</strong></div>
    <div><span class="caption">いまいる場所</span><strong id="current">🥖 パン屋</strong></div>
@@ -74,6 +75,6 @@
  </details>
  <p class="foot">ひとり用ルートパズル</p>
 </main>
-<script type="module" src="./game.js?v=7"></script>
+<script type="module" src="./game.js?v=8"></script>
 </body>
 </html>

@@ -1,16 +1,18 @@
 import {town,roads,roadKey,tutorial,statusNames,clock,start,finished,delivered,choices,step} from './engine.js?v=6';
-import {bakeryStage} from './bakery.js?v=7';
+import {bakeryCourses} from './bakery.js?v=8';
 import {missions,readHistory,saveHistory,draw} from './missions.js?v=2';
 import {loadFeedback,saveFeedback,toggleFeedback,summary} from './feedback.js?v=4';
 const get=id=>document.getElementById(id);
-const sections=Object.fromEntries(['feedback','feedback-mission','copy-feedback','feedback-export','feedback-status','tutorial','random','bakery-trial','pickup-brief','next-mission','mission-label','time','current','counter','parcels','map','options','preview','event','undo','restart','result'].map(k=>[k,get(k)]));
+const sections=Object.fromEntries(['feedback','feedback-mission','copy-feedback','feedback-export','feedback-status','tutorial','random','bakery-mode','bakery-courses','pickup-brief','next-mission','mission-label','time','current','counter','parcels','map','options','preview','event','undo','restart','result'].map(k=>[k,get(k)]));
 const parcel=id=>state.stage.parcels.find(p=>p.id===id);
-const isBakery=()=>state.stage===bakeryStage;
+const isBakery=()=>bakeryCourses.some(c=>c.stage===state.stage);
 const isRandom=()=>state.stage!==tutorial&&!isBakery();
 const currentTown=()=>state.stage.town??town;
 let storage;try{storage=window.localStorage;}catch{/* private storage is optional */}
 let state=start(), past=[], selected=null, notice='', history=readHistory(storage);
-let feedback=loadFeedback(storage)??{};
+let feedback=loadFeedback(storage)??{}, lastBakery=bakeryCourses[0].stage;
+sections['bakery-courses'].innerHTML=bakeryCourses.map(({name,stage})=>
+  `<button type="button" data-bakery-course="${stage.id}" aria-pressed="false">${name}</button>`).join('');
 function roadMap(links){
  const mapTown=currentTown(),mapRoads=state.stage.roads??roads;
  const river=state.stage.river??'M125 -15 Q178 16 179 48 T195 112 Q227 157 216 205 T222 280';
@@ -47,10 +49,18 @@ function render(){
  const random=isRandom(), bakery=isBakery(), mapTown=currentTown();
  const over=finished(state),links=choices(state),move=links.find(l=>l.to===selected),at=mapTown[state.at],count=delivered(state);
  sections.tutorial.setAttribute('aria-pressed',String(state.stage===tutorial));sections.random.setAttribute('aria-pressed',String(random));
- sections['bakery-trial'].setAttribute('aria-pressed',String(bakery));
+ sections['bakery-mode'].setAttribute('aria-pressed',String(bakery));
+ sections['bakery-courses'].hidden=!bakery;
  sections['pickup-brief'].hidden=!bakery;
+ if(bakery){
+   for(const button of sections['bakery-courses'].querySelectorAll('button')){
+     button.setAttribute('aria-pressed',String(button.dataset.bakeryCourse===state.stage.id));
+   }
+   const {pickup}=parcel('cake');
+   sections['pickup-brief'].textContent=`🍰 ケーキは${mapTown[pickup.place].name}で${clock(pickup.ready)}から受け取れます。早く着いたら、待つか別の用事を先に済ませるか選べます。`;
+ }
  sections['next-mission'].hidden=!random;
- sections['mission-label'].textContent=random?`おまかせ配達 No.${state.stage.number} · 今の周回 ${history.seen.length} / ${missions.length}問`:bakery?bakeryStage.title:'固定コース・夜の街';
+ sections['mission-label'].textContent=random?`おまかせ配達 No.${state.stage.number} · 今の周回 ${history.seen.length} / ${missions.length}問`:bakery?state.stage.title:'固定コース・夜の街';
  renderFeedback(random);
  sections.restart.textContent=random?'この問題をやり直す':'はじめから';
  sections.time.textContent=clock(state.time);sections.current.textContent=at.icon+' '+at.name;sections.counter.textContent=count+' / 3';
@@ -112,7 +122,12 @@ get('game').addEventListener('click',e=>{
  if(b.id==='copy-feedback'&&isRandom()){void copyFeedback();return;}
  if(b.id==='tutorial'){if(state.stage!==tutorial)reset(tutorial);return;}
  if(b.id==='random'){if(!isRandom())nextMission();return;}
- if(b.id==='bakery-trial'){if(!isBakery())reset(bakeryStage);return;}
+ if(b.id==='bakery-mode'){if(!isBakery())reset(lastBakery);return;}
+ if(b.dataset.bakeryCourse){
+   const course=bakeryCourses.find(c=>c.stage.id===b.dataset.bakeryCourse);
+   if(course&&state.stage!==course.stage){lastBakery=course.stage;reset(lastBakery);}
+   return;
+ }
  if(b.id==='next-mission'){nextMission();return;}
  const next=b.dataset.node??b.dataset.option;
  if(next&&choices(state).some(m=>m.to===next)){
