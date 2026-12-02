@@ -177,7 +177,7 @@ test("キーボード/支援技術の隣接セルclickも動く", () => {
   assert.equal(h.state().state.moves, 1);
 });
 
-test("6ステージの実アプリを方向ボタンでクリアし、次ステージで再開できる", () => {
+test("10ステージの実アプリを方向ボタンでクリアし、次ステージで再開できる", () => {
   for (let index = 0; index < engine.STAGES.length; index += 1) {
     const h = harness(index);
     engine.STAGES[index].solution.forEach((direction) => h.directions[direction].emit("click"));
@@ -234,7 +234,7 @@ test("ステージ選択で別の面に移動でき、クリア記録が同じ�
   const storage = { getItem: () => stored, setItem: (_key, value) => { stored = value; } };
   const h = harness(0, storage);
   const options = h.elements["#stage-options"].children;
-  assert.equal(options.length, 6);
+  assert.equal(options.length, 10);
   h.directions.right.emit("click");
   options[0].emit("click");
   assert.equal(h.state().state.moves, 1, "同じ面の再選択は進行を消さない");
@@ -244,7 +244,7 @@ test("ステージ選択で別の面に移動でき、クリア記録が同じ�
   engine.STAGES[5].solution.forEach((direction) => h.directions[direction].emit("click"));
   assert.deepEqual(JSON.parse(stored), [6]);
   const reloaded = harness(0, storage);
-  assert.equal(reloaded.elements["#clear-count"].textContent, "1 / 6 クリア");
+  assert.equal(reloaded.elements["#clear-count"].textContent, "1 / 10 クリア");
   assert.match(reloaded.elements["#stage-options"].children[5]["aria-label"], /クリア済み/);
 });
 
@@ -262,4 +262,18 @@ test("クリアすると寝床のかごに眠ったネコが残り、undoで元�
   h.elements["#undo"].emit("click");
   assert.equal(h.elements["#cat-status"].textContent, "うとうと");
   assert.ok(h.cell(4, 2).classes.has("cat"));
+});
+
+test("旧版でクリアした6問をそのまま保持して、7問目を選べる", () => {
+  const h = harness(0, {getItem: (key) => {
+    assert.equal(key, "wa-awesome:drunken-cat:cleared-v1");
+    return "[1,2,3,4,5,6]";
+  }});
+  const buttons = h.elements["#stage-options"].children;
+  assert.equal(h.elements["#clear-count"].textContent, "6 / 10 クリア");
+  assert.ok(buttons.slice(0,6).every((button) => /クリア済み/.test(button["aria-label"])));
+  assert.doesNotMatch(buttons[6].textContent, /✓/);
+  buttons[6].emit("click");
+  assert.equal(h.state().state.stageIndex, 6);
+  assert.equal(h.state().state.moves, 0);
 });

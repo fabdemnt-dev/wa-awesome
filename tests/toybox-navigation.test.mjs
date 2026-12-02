@@ -96,6 +96,7 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
     ["ハッピーアイスクリーム", "2〜6人用", "player-count--2-6"],
     ["よりみち商店街", "1〜4人用", "player-count--1-4"],
     ["おやすみ配達便", "1人用", "player-count--1"],
+    ["ほろよいネコとおやすみかご", "1人用", "player-count--1"],
   ];
 
   for (const [title, count, colorClass] of cards) {
@@ -107,7 +108,7 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
   assert.equal((toybox.match(/player-count--1-4">1〜4人用/g) || []).length, 4);
   assert.equal((toybox.match(/player-count--1-2">1〜2人用/g) || []).length, 1);
   assert.equal((toybox.match(/player-count--1-6">1〜6人用/g) || []).length, 1);
-  assert.equal((toybox.match(/player-count--1">1人用/g) || []).length, 3);
+  assert.equal((toybox.match(/player-count--1">1人用/g) || []).length, 4);
   assert.match(toybox, /\.player-count--1\s*\{[^}]*background:\s*#ecfdf5[^}]*color:\s*#166534/s);
   assert.match(toybox, /\.player-count--1-2\s*\{[^}]*background:\s*#f5f3ff[^}]*color:\s*#5b21b6/s);
   assert.match(toybox, /\.player-count--1-4\s*\{[^}]*background:\s*#fff7ed[^}]*color:\s*#9a3412/s);
@@ -410,7 +411,7 @@ test("おやすみ配達便はおもちゃ箱から開けて、任意の公開�
 
 test("おもちゃ箱のゲーム紹介を同程度の短さでそろえる", () => {
   const descriptions=[...toybox.matchAll(/<p class="game-desc">([^<]+)<\/p>/g)].map(m=>[...m[1]].length);
-  assert.equal(descriptions.length,10);
+  assert.equal(descriptions.length,11);
   assert.ok(descriptions.every(n=>n>=24&&n<=38),descriptions.join(", "));
 });
 
@@ -424,4 +425,12 @@ test("最近の3ゲームは上部に既存と同じ戻る案内を出す", asyn
     const header = sourceBetween(page, "<header", "</header>");
     assert.ok(header.includes(`<a class="${className}" href="${href}">← 🎪 おもちゃ箱へ戻る</a>`), dir);
   }
+});
+
+test("おやすみかごはおもちゃ箱の1人用カードから開けて戻れる", async () => {
+  const card = sourceBetween(toybox, 'href="../lab/drunken-cat-puzzle/" class="card-panel"', "</a>");
+  assert.match(card, /🧺 ほろよいネコとおやすみかご/);
+  assert.match(card, /1人用/);
+  const page = await readFile(new URL("../lab/drunken-cat-puzzle/index.html", import.meta.url), "utf8");
+  assert.match(page, /href="\.\.\/\.\.\/toybox\/">← 🎪 おもちゃ箱へ戻る<\/a>/);
 });

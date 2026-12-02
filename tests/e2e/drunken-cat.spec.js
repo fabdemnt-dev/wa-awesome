@@ -32,7 +32,7 @@ async function solve(page, stage) {
 async function stageTwo(page) {
   await solve(page, 0);
   await page.locator('#next-stage').click();
-  await expect(page.locator('#stage-number')).toHaveText('2 / 6');
+  await expect(page.locator('#stage-number')).toHaveText('2 / 10');
   await page.locator('#board').scrollIntoViewIfNeeded();
 }
 
@@ -44,7 +44,8 @@ async function geometry(page) {
   return { x: box.x + box.width * 0.35, y: box.y + box.height * 0.35, t: Math.max(30, box.width / 6 * 0.82) };
 }
 
-test('six stages render without horizontal overflow and clear with one-cell buttons', async ({ page }, testInfo) => {
+test('ten stages render without horizontal overflow and clear with one-cell buttons', async ({ page }, testInfo) => {
+  test.setTimeout(60000);
   const check = await openGame(page);
   for (let stage = 0; stage < STAGES.length; stage += 1) {
     const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
@@ -57,10 +58,10 @@ test('six stages render without horizontal overflow and clear with one-cell butt
     await page.screenshot({ path: testInfo.outputPath(`stage-${stage + 1}.png`), fullPage: true });
     await solve(page, stage);
     await expect(page.locator('[data-direction]:disabled')).toHaveCount(4);
-    if (stage === STAGES.length - 1) await expect(page.locator("#message")).toContainText("全6ステージクリア");
+    if (stage === STAGES.length - 1) await expect(page.locator("#message")).toContainText("全10ステージクリア");
     await page.locator('#next-stage').click();
   }
-  await expect(page.locator('#stage-number')).toHaveText('1 / 6');
+  await expect(page.locator('#stage-number')).toHaveText('1 / 10');
   check();
 });
 
@@ -107,6 +108,9 @@ test('narrow 320px viewport retains board, instructions and one-cell controls', 
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(320);
   await expect(page.locator('.direction-pad')).toBeVisible();
+  const firstTitleLine = await page.locator('.hero h1 span').first().boundingBox();
+  const secondTitleLine = await page.locator('.hero h1 span').last().boundingBox();
+  expect(secondTitleLine.y).toBeGreaterThan(firstTitleLine.y);
   await page.screenshot({ path: testInfo.outputPath('narrow-320.png'), fullPage: true });
   await solve(page, 0);
   check();
@@ -151,11 +155,11 @@ test('stage picker lets players skip to a later puzzle and keeps cleared marks a
   const check = await openGame(page);
   await page.locator('#stage-picker summary').click();
   await page.locator('[data-stage-index="5"]').click();
-  await expect(page.locator('#stage-number')).toHaveText('6 / 6');
+  await expect(page.locator('#stage-number')).toHaveText('6 / 10');
   await solve(page, 5);
-  await expect(page.locator('#clear-count')).toHaveText('1 / 6 クリア');
+  await expect(page.locator('#clear-count')).toHaveText('1 / 10 クリア');
   await page.reload();
-  await expect(page.locator('#stage-number')).toHaveText('1 / 6');
+  await expect(page.locator('#stage-number')).toHaveText('1 / 10');
   await page.locator('#stage-picker summary').click();
   await expect(page.locator('[data-stage-index="5"]')).toHaveAccessibleName(/クリア済み/);
   check();
