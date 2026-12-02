@@ -76,7 +76,7 @@ test("おもちゃ箱から鳥籠の観測者へ移動して戻れる", () => {
 test("おもちゃ箱から1〜4人用の深層採掘協定へ移動して戻れる", () => {
   assert.match(toybox, /href="\.\.\/deep-mining-agreement\/"[^>]*class="card-panel"/);
   assert.match(toybox, /⛏️ 深層採掘協定/);
-  assert.match(toybox, /<p class="game-desc">崩落と駆け引きをくぐり抜け、最も高い価値を持ち帰ろう。<\/p>/);
+  assert.match(toybox, /<p class="game-desc">崩落を避けて地底を進み、駆け引きで価値の高い資源を持ち帰ろう。<\/p>/);
   assert.match(deepMiningAgreement, /<title>深層採掘協定｜1〜4人用<\/title>/);
   assert.match(toybox, /href="\.\.\/shadow-card\.html"[^>]*class="card-panel"/);
   assert.match(toybox, /href="\.\.\/moon-scale-duel-select\.html"[^>]*class="card-panel"/);
@@ -115,11 +115,11 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
   assert.match(toybox, /\.player-count--2-6\s*\{[^}]*background:\s*#ccfbf1[^}]*color:\s*#115e59/s);
   assert.doesNotMatch(toybox, /👤|👥/);
   assert.match(toybox, /\.card-panel\s*\{[^}]*position:\s*relative/s);
-  assert.match(toybox, /\.player-count\s*\{[^}]*position:\s*absolute[^}]*top:\s*12px[^}]*right:\s*12px/s);
-  assert.match(toybox, /\.player-count\s*\{[^}]*padding:\s*2px 8px[^}]*font-size:\s*10px/s);
-  assert.match(toybox, /\.game-heading\s*\{[^}]*display:\s*flex[^}]*justify-content:\s*center[^}]*box-sizing:\s*border-box[^}]*min-height:\s*32px/s);
+  assert.match(toybox, /\.player-count\s*\{[^}]*grid-area:\s*badge[^}]*justify-self:\s*end/s);
+  assert.match(toybox, /\.player-count\s*\{[^}]*padding:\s*2px 10px[^}]*font-size:\s*10px/s);
+  assert.match(toybox, /\.game-heading\s*\{[^}]*display:\s*grid[^}]*grid-template-areas:\s*"badge" "title"[^}]*row-gap:\s*5px/s);
   assert.doesNotMatch(toybox, /\.game-heading\s*\{[^}]*(?:padding-right|padding-inline-end):/s);
-  assert.match(toybox, /@media \(max-width:\s*360px\)\s*\{\s*\.game-heading\s*\{[^}]*padding-top:\s*32px/s);
+  assert.doesNotMatch(toybox, /\.player-count\s*\{[^}]*position:\s*absolute/s);
   assert.match(toybox, /\.game-title\s*\{[^}]*min-width:\s*0[^}]*max-width:\s*100%[^}]*overflow-wrap:\s*anywhere/s);
   assert.match(toybox, /\.player-count\s*\{[^}]*border-radius:\s*999px[^}]*white-space:\s*nowrap/s);
   assert.doesNotMatch(toybox, /\.game-heading\s*\{[^}]*position:\s*absolute/s);
@@ -406,4 +406,10 @@ test("おやすみ配達便はおもちゃ箱から開けて、任意の公開�
   assert.match(page,/href="\.\.\/\.\.\/toybox\/">おもちゃ箱へ戻る/);
   assert.match(page,/class="form-feedback" href="https:\/\/[a-z0-9-]+\.notion\.site\/[a-f0-9]+" target="_blank" rel="noopener noreferrer"/);
   assert.doesNotMatch(page,/mailto:|app\.notion\.com/);
+});
+
+test("おもちゃ箱のゲーム紹介を同程度の短さでそろえる", () => {
+  const descriptions=[...toybox.matchAll(/<p class="game-desc">([^<]+)<\/p>/g)].map(m=>[...m[1]].length);
+  assert.equal(descriptions.length,10);
+  assert.ok(descriptions.every(n=>n>=24&&n<=38),descriptions.join(", "));
 });

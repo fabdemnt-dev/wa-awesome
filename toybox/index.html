@@ -20,7 +20,7 @@
       position: relative;
       background: white;
       border-radius: 12px;
-      padding: 24px 20px;
+      padding: 12px 20px 20px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.05);
       margin-bottom: 16px;
       display: block;
@@ -34,15 +34,16 @@
       transform: scale(0.98);
     }
     .game-heading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-      min-height: 32px;
+      display: grid;
+      grid-template-areas: "badge" "title";
+      justify-items: center;
+      row-gap: 5px;
       margin-bottom: 8px;
     }
     .game-title {
+      grid-area: title;
       font-size: 20px;
+      line-height: 1.3;
       font-weight: bold;
       color: #2563eb;
       min-width: 0;
@@ -50,13 +51,13 @@
       overflow-wrap: anywhere;
     }
     .player-count {
-      position: absolute;
-      top: 12px;
-      right: 12px;
+      grid-area: badge;
+      justify-self: end;
+      box-sizing: border-box;
       display: inline-flex;
       align-items: center;
       min-height: 24px;
-      padding: 2px 8px;
+      padding: 2px 10px;
       border: 1px solid transparent;
       border-radius: 999px;
       font-size: 10px;
@@ -91,6 +92,8 @@
     }
     .game-desc {
       font-size: 13px;
+      line-height: 1.55;
+      min-block-size: 3.1em;
       color: #475569;
       margin: 0;
     }
@@ -100,11 +103,6 @@
       color: #2563eb;
       font-size: 14px;
     }
-    @media (max-width: 360px) {
-      .game-heading {
-        padding-top: 32px;
-      }
-    }
   </style>
 </head>
 <body>
@@ -113,52 +111,52 @@
 
   <a href="../shadow-card.html" class="card-panel">
     <div class="game-heading"><div class="game-title">🃏 影札の交渉</div><span class="player-count player-count--1-4">1〜4人用</span></div>
-    <p class="game-desc">相棒とカードを選び、五度の交渉を勝ち抜こう！</p>
+    <p class="game-desc">相棒とカードを出し合い、5度の交渉で相手チームを出し抜こう。</p>
   </a>
 
   <a href="../moon-scale-duel-select.html" class="card-panel">
     <div class="game-heading"><div class="game-title">⚖️ 月秤の決闘</div><span class="player-count player-count--1-2">1〜2人用</span></div>
-    <p class="game-desc">月影を賭ける、1対1の伏せ札決闘。残る札と相手の思惑を読み、月秤をこちらへ傾けよう。</p>
+    <p class="game-desc">札を伏せて相手の手を読み、月影を奪い合う1対1の決闘。</p>
   </a>
 
   <a href="../twin-shadow-caskets/" class="card-panel">
     <div class="game-heading"><div class="game-title">🗝️ 双影の宝匣</div><span class="player-count player-count--1">1人用</span></div>
-    <p class="game-desc">二つの封印箱に星片と罠を隠し、相手の選択を読む1対1の心理戦。</p>
+    <p class="game-desc">封印箱に星片と罠を隠し、相手がどちらを選ぶか読み合う心理戦。</p>
   </a>
 
   <a href="../birdcage-observer/" class="card-panel">
     <div class="game-heading"><div class="game-title">📜 鳥籠の観測者</div><span class="player-count player-count--1">1人用</span></div>
-    <p class="game-desc">五つの観測記録を照合し、撹乱を見抜いて真実の印を宣言する推理ゲーム。</p>
+    <p class="game-desc">五つの観測記録を照らし合わせ、撹乱を見抜くひとり用の推理。</p>
   </a>
 
   <a href="../deep-mining-agreement/" class="card-panel">
     <div class="game-heading"><div class="game-title">⛏️ 深層採掘協定</div><span class="player-count player-count--1-4">1〜4人用</span></div>
-    <p class="game-desc">崩落と駆け引きをくぐり抜け、最も高い価値を持ち帰ろう。</p>
+    <p class="game-desc">崩落を避けて地底を進み、駆け引きで価値の高い資源を持ち帰ろう。</p>
   </a>
 
   <a href="./mofumofu-gathering/" class="card-panel">
     <div class="game-heading"><div class="game-title">🐾 もふもふ大集合！</div><span class="player-count player-count--1-6">1〜6人用</span></div>
-    <p class="game-desc">ほんと？ うそ？ 裏向きカードを渡し合う対戦。表向きで同じ動物4枚か8種類そろうと「もふもふ大集合！」。オンライン対戦にも対応！</p>
+    <p class="game-desc">動物カードを伏せて渡し合い、うそを見抜く対戦。オンライン対応。</p>
   </a>
 
   <a href="../floating-garden/" class="card-panel">
     <div class="game-heading"><div class="game-title">🌙 星詠みの浮遊庭園</div><span class="player-count player-count--1-4">1〜4人用</span></div>
-    <p class="game-desc">星の流れをつないで、あなただけの庭を作る対戦ゲーム。オンライン対戦にも対応！</p>
+    <p class="game-desc">星の流れをつないで、自分だけの庭を育てる対戦。オンライン対応。</p>
   </a>
 
   <a href="https://happy-icecream-invite-preview.onrender.com/play/" class="card-panel">
     <div class="game-heading"><div class="game-title">🍦 ハッピーアイスクリーム</div><span class="player-count player-count--2-6">2〜6人用</span></div>
-    <p class="game-desc">答えがそろったら、せーので早押し！ 友だちとオンラインで遊ぶ、3〜8ラウンド。</p>
+    <p class="game-desc">答えがそろったら早押し！ オンラインで遊ぶ、3〜8ラウンド。</p>
   </a>
 
   <a href="../lab/shopping-street/" class="card-panel">
     <div class="game-heading"><div class="game-title">☕ よりみち商店街</div><span class="player-count player-count--1-4">1〜4人用</span></div>
-    <p class="game-desc">お店をつないで、株と合併でひともうけ。同じ端末で遊べて、CPUの人数も選べるよ。</p>
+    <p class="game-desc">街を育て、株と合併でひともうけ。同じ端末でCPUの人数も選べる。</p>
   </a>
 
   <a href="../lab/night-delivery/" class="card-panel">
     <div class="game-heading"><div class="game-title">🚲 おやすみ配達便</div><span class="player-count player-count--1">1人用</span></div>
-    <p class="game-desc">夜の街を回って、花束やケーキを締切までにお届け。おまかせ配達で違うルートに挑戦。</p>
+    <p class="game-desc">夜の街を回って締切までに配達。おまかせで違うルートに挑戦。</p>
   </a>
 
   <a href="../" class="back-link">トップページへ戻る</a>
