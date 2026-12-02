@@ -128,7 +128,7 @@ test("おもちゃ箱の各ゲームは対応人数を文字入りピルで表�
 test("ハッピーアイスクリームは公開用の入口に移動できる", () => {
   const card = sourceBetween(toybox, 'href="https://happy-icecream-invite-preview.onrender.com/play/" class="card-panel"', "</a>");
   assert.match(card, /🍦 ハッピーアイスクリーム/);
-  assert.match(card, /オンラインで遊ぶ全3ラウンド/);
+  assert.match(card, /オンラインで遊ぶ、3〜8ラウンド/);
 });
 
 test("月秤の決闘で既存の1人用と2人用を選べる", () => {
