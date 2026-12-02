@@ -396,14 +396,14 @@ test("よりみち商店街のおもちゃ箱カードと戻るリンクは対�
   assert.match(card, /同じ端末/);
   assert.match(card, /CPUの人数/);
   const landing = await readFile(new URL("../lab/shopping-street/index.html", import.meta.url), "utf8");
-  assert.match(landing, /href="\.\.\/\.\.\/toybox\/">おもちゃ箱へ戻る/);
+  assert.match(landing, /href="\.\.\/\.\.\/toybox\/">← 🎪 おもちゃ箱へ戻る<\/a>/);
 });
 
 test("おやすみ配達便はおもちゃ箱から開けて、任意の公開フォームだけを案内する", async () => {
   const card=toybox.match(/<a href="\.\.\/lab\/night-delivery\/"[^>]*>[\s\S]*?<\/a>/)?.[0] || "";
   assert.match(card,/おやすみ配達便/);
   const page=await readFile(new URL("../lab/night-delivery/index.html",import.meta.url),"utf8");
-  assert.match(page,/href="\.\.\/\.\.\/toybox\/">おもちゃ箱へ戻る/);
+  assert.match(page,/href="\.\.\/\.\.\/toybox\/">← 🎪 おもちゃ箱へ戻る<\/a>/);
   assert.match(page,/class="form-feedback" href="https:\/\/[a-z0-9-]+\.notion\.site\/[a-f0-9]+" target="_blank" rel="noopener noreferrer"/);
   assert.doesNotMatch(page,/mailto:|app\.notion\.com/);
 });
@@ -412,4 +412,16 @@ test("おもちゃ箱のゲーム紹介を同程度の短さでそろえる", ()
   const descriptions=[...toybox.matchAll(/<p class="game-desc">([^<]+)<\/p>/g)].map(m=>[...m[1]].length);
   assert.equal(descriptions.length,10);
   assert.ok(descriptions.every(n=>n>=24&&n<=38),descriptions.join(", "));
+});
+
+test("最近の3ゲームは上部に既存と同じ戻る案内を出す", async () => {
+  for (const [dir, href, className] of [
+    ["lab/night-delivery", "../../toybox/", "title-return-link"],
+    ["lab/shopping-street", "../../toybox/", "title-return-link"],
+    ["floating-garden", "../toybox/", "back-link"],
+  ]) {
+    const page = await readFile(new URL(`../${dir}/index.html`, import.meta.url), "utf8");
+    const header = sourceBetween(page, "<header", "</header>");
+    assert.ok(header.includes(`<a class="${className}" href="${href}">← 🎪 おもちゃ箱へ戻る</a>`), dir);
+  }
 });
