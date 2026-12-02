@@ -41,7 +41,7 @@ async function geometry(page) {
   // Wait for the next-stage smooth scroll to settle before using coordinates.
   await page.evaluate(() => window.scrollTo({ top: window.scrollY, behavior: 'instant' }));
   const box = await page.locator('#board').boundingBox();
-  return { x: box.x + box.width * 0.35, y: box.y + box.height * 0.35, t: Math.max(30, box.width / 10 * 0.82) };
+  return { x: box.x + box.width * 0.35, y: box.y + box.height * 0.35, t: Math.max(30, box.width / 6 * 0.82) };
 }
 
 test('ten stages render without horizontal overflow and clear with one-cell buttons', async ({ page }, testInfo) => {
