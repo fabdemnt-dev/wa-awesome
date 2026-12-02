@@ -80,9 +80,8 @@ async function copyFeedback(){
    await navigator.clipboard.writeText(output);
    box.hidden=true;sections['feedback-status'].textContent='コピーしました。チャットに貼り付けられます。';
  }catch{
-   box.hidden=false;box.value=output;box.focus();box.select();
-   box.setSelectionRange(0,output.length);
-   sections['feedback-status'].textContent='下の感想を選択しました。端末のコピー操作でコピーできます。';
+   box.hidden=false;box.value=output;
+   sections['feedback-status'].textContent='下の欄の文章を選択してコピーできます。';
  }
 }
 function reset(stage,txt=''){
