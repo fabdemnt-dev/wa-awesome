@@ -319,9 +319,16 @@ test('limited trial preserves reviewed bindings with only explicit local room-sw
   }
 });
 
-test('normal entrance and disabled play bytes remain unchanged and no normal page links to the trial', async () => {
+test('normal entrance except the Toybox label and disabled play bytes match the baseline; normal pages never link to the trial', async () => {
   for (const [path, expectedHash] of Object.entries(unchangedNormalHashes)) {
-    assert.equal(createHash('sha256').update(await readFile(new URL(path, root))).digest('hex'), expectedHash, path);
+    let bytes = await readFile(new URL(path, root));
+    if (path === 'index.html') {
+      const newLink = '<a class="back-link" href="../toybox/">← 🎪 おもちゃ箱へ戻る</a>';
+      const source = bytes.toString('utf8');
+      assert.equal(source.split(newLink).length, 2, 'only one matching return link');
+      bytes = Buffer.from(source.replace(newLink, '<a class="back-link" href="../toybox/">← おもちゃ箱へ</a>'));
+    }
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expectedHash, path);
   }
   for (const path of [...Object.keys(mapping), 'diagnostics/stopped.html', 'diagnostics/stopped.js']) {
     if (['.html', '.js', '.css'].includes(extname(path))) assert.doesNotMatch(await read(path), /limited-trial/);
