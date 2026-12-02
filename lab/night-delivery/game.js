@@ -1,11 +1,13 @@
 import {town,roads,roadKey,tutorial,statusNames,clock,start,finished,delivered,choices,step} from './engine.js?v=2';
 import {missions,readHistory,saveHistory,draw} from './missions.js?v=2';
+import {loadFeedback,saveFeedback,toggleFeedback,summary} from './feedback.js?v=4';
 const get=id=>document.getElementById(id);
-const sections=Object.fromEntries(['tutorial','random','next-mission','mission-label','time','current','counter','parcels','map','options','preview','event','undo','restart','result'].map(k=>[k,get(k)]));
+const sections=Object.fromEntries(['feedback','copy-feedback','feedback-export','feedback-status','tutorial','random','next-mission','mission-label','time','current','counter','parcels','map','options','preview','event','undo','restart','result'].map(k=>[k,get(k)]));
 const parcel=id=>state.stage.parcels.find(p=>p.id===id);
 const rom=new Set(Object.keys(town));
 let storage;try{storage=window.localStorage;}catch{/* private storage is optional */}
 let state=start(), past=[], selected=null, notice='', history=readHistory(storage);
+let feedback=loadFeedback(storage)??{};
 function roadMap(links){
  const way=new Set(state.route.slice(1).map((k,i)=>[k,state.route[i]].sort().join(':')));
  const active=new Set(links.map(l=>l.to));
@@ -40,6 +42,7 @@ function render(){
  sections.tutorial.setAttribute('aria-pressed',String(!random));sections.random.setAttribute('aria-pressed',String(random));
  sections['next-mission'].hidden=!random;
  sections['mission-label'].textContent=random?`おまかせ配達 No.${state.stage.number} · 今の周回 ${history.seen.length} / ${missions.length}問`:'固定コース・夜の街';
+ renderFeedback(random);
  sections.restart.textContent=random?'この問題をやり直す':'はじめから';
  sections.time.textContent=clock(state.time);sections.current.textContent=at.icon+' '+at.name;sections.counter.textContent=count+' / 3';
  sections.parcels.innerHTML=state.stage.parcels.map(p=>`<li data-state="${state.status[p.id]}"><strong>${p.icon} ${p.name}</strong><span>${town[p.place].name}<br>${clock(p.due)}まで</span><small>${statusNames[state.status[p.id]]}</small></li>`).join('');
@@ -53,8 +56,38 @@ function render(){
  sections.undo.disabled=past.length===0;sections.result.hidden=!over;
  sections.result.innerHTML=over?`<h2 tabindex="-1">${count===3?'3つともお届け！':'今夜の配達はおしまい'}</h2><p>${count} / 3 件お届け · ${clock(state.time)} に終了</p><p>${count===3?'おつかれさま。灯りがひとつずつ消えていくね。':'一手ずつ戻すと、別の道でやり直せるよ。'}</p>`:'';
 }
+function renderFeedback(random){
+ sections.feedback.hidden=!random;
+ if(!random)return;
+ const keys=feedback[state.stage.id]??[];
+ for(const b of sections.feedback.querySelectorAll('[data-feedback]'))b.setAttribute('aria-pressed',String(keys.includes(b.dataset.feedback)));
+ const copy=sections['copy-feedback'], exportBox=sections['feedback-export'];
+ const count=Object.keys(feedback).length;
+ copy.disabled=!count;
+ copy.textContent=count?`感想をまとめてコピー（${count}問）`:'感想をまとめてコピー';
+ if(!exportBox.hidden)exportBox.value=summary(feedback);
+}
+function editFeedback(key){
+ feedback=toggleFeedback(loadFeedback(storage)??feedback,state.stage.id,key);
+ const saved=saveFeedback(storage,feedback);
+ sections['feedback-status'].textContent=saved?'感想をこのブラウザに保存しました。':'このタブを開いている間だけ感想が残ります。';
+ renderFeedback(true);
+}
+async function copyFeedback(){
+ const output=summary(feedback);if(!output)return;
+ const box=sections['feedback-export'];
+ try{
+   await navigator.clipboard.writeText(output);
+   box.hidden=true;sections['feedback-status'].textContent='コピーしました。チャットに貼り付けられます。';
+ }catch{
+   box.hidden=false;box.value=output;
+   sections['feedback-status'].textContent='下の欄の文章を選択してコピーできます。';
+ }
+}
 function reset(stage,txt=''){
- state=start(stage);past=[];selected=null;notice=txt;render();
+ state=start(stage);past=[];selected=null;notice=txt;
+ feedback=loadFeedback(storage)??feedback;
+ sections['feedback-status'].textContent='';sections['feedback-export'].hidden=true;render();
 }
 function nextMission(){
  // Read back before drawing so a different tab's most recent draw is respected.
@@ -64,6 +97,8 @@ function nextMission(){
 }
 get('game').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.feedback&&state.stage!==tutorial){editFeedback(b.dataset.feedback);return;}
+ if(b.id==='copy-feedback'&&state.stage!==tutorial){void copyFeedback();return;}
  if(b.id==='tutorial'){if(state.stage!==tutorial)reset(tutorial);return;}
  if(b.id==='random'){if(state.stage===tutorial)nextMission();return;}
  if(b.id==='next-mission'){nextMission();return;}
