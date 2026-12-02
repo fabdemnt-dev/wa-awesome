@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#33264a">
   <meta name="robots" content="noindex, nofollow">
-  <title>ほろよいネコと動く穴｜ラボ版</title>
-  <link rel="stylesheet" href="./style.css?v=lab-6-stages-1">
+  <title>ほろよいネコとおやすみかご｜ラボ版</title>
+  <link rel="stylesheet" href="./style.css?v=lab-sleepy-basket-1">
 </head>
 <body>
   <main class="game-shell">
     <nav class="title-navigation" aria-label="ゲーム外への移動"><a class="title-return-link" href="../../toybox/">← 🎪 おもちゃ箱へ戻る</a></nav>
     <header class="hero">
       <p class="prototype-label">ORIGINAL PUZZLE</p>
-      <h1>ほろよいネコと動く穴</h1>
-      <p>穴を動かして、逃げるネコをお酒へ追い込もう。</p>
+      <h1>ほろよいネコとおやすみかご</h1>
+      <p>かごを動かして、ネコをふかふかの寝床まで案内しよう。</p>
     </header>
 
     <details class="stage-picker" id="stage-picker">
@@ -34,7 +34,7 @@
       </div>
       <div class="cat-status-wrap">
         <span class="status-label">ネコ</span>
-        <strong id="cat-status">素面</strong>
+        <strong id="cat-status">起きてる</strong>
       </div>
     </section>
 
@@ -54,16 +54,16 @@
         <div id="board" class="board" role="grid" aria-label="パズル盤面"></div>
       </div>
 
-      <div class="direction-pad" role="group" aria-label="穴を1マスずつ動かす">
-        <button class="direction-button up" type="button" data-direction="up" aria-label="穴を上へ1マス">↑</button>
-        <button class="direction-button left" type="button" data-direction="left" aria-label="穴を左へ1マス">←</button>
+      <div class="direction-pad" role="group" aria-label="かごを1マスずつ動かす">
+        <button class="direction-button up" type="button" data-direction="up" aria-label="かごを上へ1マス">↑</button>
+        <button class="direction-button left" type="button" data-direction="left" aria-label="かごを左へ1マス">←</button>
         <span class="direction-label" aria-hidden="true">1マス</span>
-        <button class="direction-button right" type="button" data-direction="right" aria-label="穴を右へ1マス">→</button>
-        <button class="direction-button down" type="button" data-direction="down" aria-label="穴を下へ1マス">↓</button>
+        <button class="direction-button right" type="button" data-direction="right" aria-label="かごを右へ1マス">→</button>
+        <button class="direction-button down" type="button" data-direction="down" aria-label="かごを下へ1マス">↓</button>
       </div>
 
       <div class="legend" aria-label="盤面の記号">
-        <span><i class="mini-hole"></i>穴</span>
+        <span><i class="mini-basket" aria-hidden="true"></i>かご</span>
         <span>🐈 ネコ</span>
         <span>🍶 お酒</span>
         <span><i class="mini-wall"></i>壁</span>
@@ -78,15 +78,15 @@
     <details class="how-to">
       <summary>遊び方</summary>
       <ol>
-        <li>盤面を上下左右になぞると、指を動かした距離に合わせて穴が進みます。指を止めると穴も止まります。</li>
-        <li>素面のネコは、近づいた穴と反対方向へ1マス逃げます。</li>
-        <li>ネコをお酒へ追い込むと酔っぱらい、もう逃げません。</li>
-        <li>酔ったネコのマスへ穴を動かせばクリアです。</li>
+        <li>盤面を上下左右になぞると、指を動かした距離に合わせてかごが進みます。指を止めるとかごも止まります。</li>
+        <li>起きているネコは、近づいたかごと反対方向へ1マス移動します。</li>
+        <li>ネコがお酒のマスに着くと、ほろよいで眠くなり、その場にとどまります。</li>
+        <li>眠そうなネコのマスにかごを寄せると、ネコが自分から入って丸まります。これでクリア！</li>
       </ol>
-      <p>1マスずつ動かすなら矢印ボタン、穴の隣のマスのタップ、キーボードの矢印キー。連続ドラッグは「一手戻す」で操作開始前に戻せます。</p>
+      <p>1マスずつ動かすなら矢印ボタン、かごの隣のマスのタップ、キーボードの矢印キー。連続ドラッグは「一手戻す」で操作開始前に戻せます。</p>
     </details>
   </main>
-  <p class="build-id" aria-label="ビルド識別番号">Build: lab-6-stages-1</p>
-  <script type="module" src="./app.js?v=lab-6-stages-1"></script>
+  <p class="build-id" aria-label="ビルド識別番号">Build: lab-sleepy-basket-1</p>
+  <script type="module" src="./app.js?v=lab-sleepy-basket-1"></script>
 </body>
 </html>

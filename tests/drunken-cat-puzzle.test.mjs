@@ -112,6 +112,10 @@ test("試作ページは必要な操作UIとスマホ向け設定を持ち、認
     assert.match(html, new RegExp(`data-direction="${direction}"`));
   }
   assert.match(html, /遊び方/);
+  assert.match(html, /ほろよいネコとおやすみかご/);
+  assert.match(html, /マスにかごを寄せると、ネコが自分から入って丸まります/);
+  assert.match(script, /かごで眠っているネコ/);
+  assert.doesNotMatch(html + script + engine, /穴|落下|落とした/);
   assert.match(html, /noindex, nofollow/);
   for (const source of [html, script, css, controls, engine]) {
     assert.ok(!source.includes(String.fromCharCode(92) + "n"), "公開ファイルに文字列の改行記号を混入させない");
@@ -126,12 +130,12 @@ test("試作ページは必要な操作UIとスマホ向け設定を持ち、認
   assert.match(css, /touch-action:\s*none/);
   assert.match(css, /min-height:\s*48px/);
   for (const source of [html, script, css]) {
-    assert.match(source, /Build: lab-6-stages-1/);
+    assert.match(source, /Build: lab-sleepy-basket-1/);
     assert.doesNotMatch(source, /controls-preview|未公開検証版/);
   }
-  assert.match(html, /style\.css\?v=lab-6-stages-1/);
-  assert.match(html, /app\.js\?v=lab-6-stages-1/);
-  assert.match(script, /engine\.js\?v=lab-6-stages-1/);
+  assert.match(html, /style\.css\?v=lab-sleepy-basket-1/);
+  assert.match(html, /app\.js\?v=lab-sleepy-basket-1/);
+  assert.match(script, /engine\.js\?v=lab-sleepy-basket-1/);
   assert.match(controls, /Build: build-id-366 · PR #366/);
   assert.match(script, /controls\.js\?v=build-id-366/);
 });

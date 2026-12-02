@@ -1,4 +1,4 @@
-/* Build: lab-6-stages-1 */
+/* Build: lab-sleepy-basket-1 */
 :root {
   color-scheme: light;
   font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
@@ -112,13 +112,11 @@ button { font: inherit; }
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
 }
 
-.cell.hole span {
-  width: 72%;
-  aspect-ratio: 1;
-  background: radial-gradient(circle at 42% 38%, #18121e 0 38%, #2c2135 62%, #715886 66%, #2d233a 73%);
-  border-radius: 50%;
-  box-shadow: 0 4px 7px rgba(24, 18, 30, .35);
-}
+.cell.basket { background: #fff3db; }
+.cell.basket.sleeping { background: #f1e5f6; box-shadow: inset 0 0 0 2px #b78bc8; }
+.basket-art { display: block; width: 93%; max-height: 95%; }
+.sleeping-cat-art { transform-box: fill-box; transform-origin: center bottom; animation: settle .55s ease-out both; }
+@keyframes settle { from { transform: translateY(-6px) scale(.86); opacity: .55; } to { transform: none; opacity: 1; } }
 
 .cell.cat span, .cell.alcohol span { font-size: clamp(1.3rem, 7.8vw, 2.8rem); filter: drop-shadow(0 3px 2px rgba(45, 35, 58, .16)); }
 .cell.cat { background: #fff4d6; }
@@ -131,8 +129,8 @@ button { font: inherit; }
 
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin: 14px 0 8px; color: #675a70; font-size: .78rem; font-weight: 700; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
-.mini-hole, .mini-wall { display: inline-block; width: 14px; height: 14px; }
-.mini-hole { background: #251c2e; border: 2px solid #715886; border-radius: 50%; }
+.mini-basket, .mini-wall { display: inline-block; width: 14px; height: 14px; }
+.mini-basket { height: 10px; background: #c58b59; box-shadow: inset 0 2px #e0b6dd; border: 1.5px solid #704337; border-radius: 35% 35% 45% 45%; }
 .mini-wall { background: #665477; border-radius: 3px; }
 
 .actions { display: flex; gap: 10px; margin-top: 14px; }

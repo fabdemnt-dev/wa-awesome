@@ -1,4 +1,4 @@
-// Build: lab-6-stages-1
+// Build: lab-sleepy-basket-1
 import {
   cloneState,
   createSession,
@@ -7,7 +7,7 @@ import {
   resetSession,
   STAGES,
   undoMove,
-} from "./engine.js?v=lab-6-stages-1";
+} from "./engine.js?v=lab-sleepy-basket-1";
 import { createGesture, isTapGesture, moveGesture } from "./controls.js?v=build-id-366";
 
 const board = document.querySelector("#board");
@@ -44,15 +44,35 @@ let tapCell = null;
 
 const eventMessages = {
   start: "なぞって移動。1マスずつなら矢印ボタン",
-  "hole-moved": "穴が1マス動いた",
-  "cat-fled": "ネコが反対方向へ逃げた！",
-  "cat-blocked": "逃げ道がない。でも素面では落とせない",
-  "cat-drank": "お酒を飲んで、ネコが酔っぱらった！",
-  "cat-fell": "クリア！ 酔っぱらいネコを穴へ落とした",
+  "hole-moved": "かごが1マス動いた",
+  "cat-fled": "ネコが反対方向へ移動したよ",
+  "cat-blocked": "道がふさがって、ネコはその場にいるよ",
+  "cat-drank": "ほろよいで、ネコが眠くなったみたい",
+  "cat-fell": "クリア！ ネコが自分からかごに入って、丸まったよ",
 };
 
 function at(position, x, y) {
   return Boolean(position && position.x === x && position.y === y);
+}
+
+function basketArt(sleeping) {
+  return `<svg class="basket-art" viewBox="0 0 64 58" aria-hidden="true" focusable="false">
+    <ellipse cx="32" cy="51" rx="26" ry="4" fill="#7d4a4c" opacity=".16"/>
+    <path d="M7 33c0-7 11-12 25-12s25 5 25 12v4H7z" fill="#976141" stroke="#633d38" stroke-width="2"/>
+    <path d="M9 34c2-8 13-11 23-10 11-1 21 3 23 10-3 6-11 10-23 10S12 40 9 34z" fill="#d5a7d6" stroke="#865683" stroke-width="2"/>
+    <path d="M14 32c6-4 12-5 17-5m11 0 5 2" fill="none" stroke="#fce4fb" stroke-width="2" stroke-linecap="round"/>
+    ${sleeping ? `<g class="sleeping-cat-art">
+      <path d="M18 34c-1-9 6-15 16-15 11 0 18 6 16 13-2 8-12 11-22 10-7-1-10-4-10-8z" fill="#ebb074" stroke="#774836" stroke-width="2"/>
+      <path d="M42 29c5 1 6 6 1 8-4 2-9 1-12-1" fill="none" stroke="#a96341" stroke-width="3" stroke-linecap="round"/>
+      <path d="m14 27 1-8 7 4 6-1 5-4v9c4 4 2 10-3 12-7 3-17 0-18-5-1-3 0-5 2-7z" fill="#ffcb91" stroke="#774836" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M17 31q2 2 4 0m5 0q2 2 4 0" fill="none" stroke="#633b37" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="m22 34 2 1 2-1" fill="none" stroke="#9a5e63" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M45 10h5l-5 5h5m2-12h5l-5 5h5" fill="none" stroke="#78558d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>` : ""}
+    <path d="M7 35q25 11 50 0l-4 11q-2 6-21 6t-21-6z" fill="#c58b59" stroke="#704337" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M11 42q21 8 42 0M15 47q17 5 34 0m-29-6 2 8m6-6 1 7m7-7-1 7m8-9-2 8" fill="none" stroke="#f1cb94" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M7 35q25 11 50 0" fill="none" stroke="#8a543d" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`;
 }
 
 const stageButtons = STAGES.map((stage, index) => {
@@ -101,15 +121,16 @@ function render() {
         cell.disabled = true;
         cell.setAttribute("aria-label", `横${x + 1}、縦${y + 1}、壁`);
       } else if (at(state.hole, x, y)) {
-        cell.classList.add("hole");
-        cell.innerHTML = '<span aria-hidden="true"></span>';
-        cell.setAttribute("aria-label", `横${x + 1}、縦${y + 1}、穴`);
+        cell.classList.add("basket");
+        if (state.cleared) cell.classList.add("sleeping");
+        cell.innerHTML = basketArt(state.cleared);
+        cell.setAttribute("aria-label", `横${x + 1}、縦${y + 1}、${state.cleared ? "かごで眠っているネコ" : "おやすみかご"}`);
       } else if (at(state.cat, x, y)) {
         cell.classList.add("cat", state.catState);
         cell.innerHTML = state.catState === "drunk"
-          ? '<span aria-hidden="true">🐈</span><b aria-hidden="true">ふら〜</b>'
+          ? '<span aria-hidden="true">🐈</span><b aria-hidden="true">うと…</b>'
           : '<span aria-hidden="true">🐈</span>';
-        cell.setAttribute("aria-label", `横${x + 1}、縦${y + 1}、${state.catState === "drunk" ? "酔っぱらい" : "素面"}ネコ`);
+        cell.setAttribute("aria-label", `横${x + 1}、縦${y + 1}、${state.catState === "drunk" ? "うとうと" : "起きてる"}ネコ`);
       } else if (at(state.alcohol, x, y)) {
         cell.classList.add("alcohol");
         cell.innerHTML = '<span aria-hidden="true">🍶</span>';
@@ -125,11 +146,11 @@ function render() {
   stageLabel.textContent = `STAGE ${stage.id}`;
   stageTitle.textContent = stage.name;
   moveCount.textContent = String(state.moves);
-  catStatus.textContent = state.cleared ? "落下！" : state.catState === "drunk" ? "酔っぱらい" : "素面";
+  catStatus.textContent = state.cleared ? "すやすや" : state.catState === "drunk" ? "うとうと" : "起きてる";
   catStatus.dataset.state = state.cleared ? "cleared" : state.catState;
   hint.textContent = stage.hint;
   message.textContent = state.cleared && clearedStages.size === STAGES.length
-    ? `全${STAGES.length}ステージクリア！ おつかれさま。`
+    ? `全${STAGES.length}ステージクリア！ ネコもすやすや。おつかれさま。`
     : eventMessages[state.event] ?? eventMessages.start;
   undoButton.disabled = history.length === 0;
   directionButtons.forEach((button) => { button.disabled = state.cleared; });

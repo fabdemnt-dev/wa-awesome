@@ -247,3 +247,19 @@ test("ステージ選択で別の面に移動でき、クリア記録が同じ�
   assert.equal(reloaded.elements["#clear-count"].textContent, "1 / 6 クリア");
   assert.match(reloaded.elements["#stage-options"].children[5]["aria-label"], /クリア済み/);
 });
+
+test("クリアすると寝床のかごに眠ったネコが残り、undoで元に戻る", () => {
+  const h = harness(0);
+  assert.ok(h.cell(1, 2).classes.has("basket"));
+  assert.doesNotMatch(h.cell(1, 2).innerHTML, /sleeping-cat-art/);
+  engine.STAGES[0].solution.forEach((direction) => h.directions[direction].emit("click"));
+  const cell = h.cell(4, 2);
+  assert.ok(cell.classes.has("basket") && cell.classes.has("sleeping"));
+  assert.match(cell.innerHTML, /sleeping-cat-art/);
+  assert.match(cell["aria-label"], /かごで眠っているネコ/);
+  assert.equal(h.elements["#cat-status"].textContent, "すやすや");
+  assert.match(h.elements["#message"].textContent, /自分からかごに入って、丸まった/);
+  h.elements["#undo"].emit("click");
+  assert.equal(h.elements["#cat-status"].textContent, "うとうと");
+  assert.ok(h.cell(4, 2).classes.has("cat"));
+});

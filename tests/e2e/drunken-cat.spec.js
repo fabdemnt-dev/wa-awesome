@@ -24,7 +24,9 @@ async function openGame(page) {
 
 async function solve(page, stage) {
   for (const direction of STAGES[stage].solution) await page.locator(`[data-direction="${direction}"]`).click();
-  await expect(page.locator('#cat-status')).toHaveText('落下！');
+  await expect(page.locator('#cat-status')).toHaveText('すやすや');
+  await expect(page.locator('.basket.sleeping')).toHaveAccessibleName(/かごで眠っているネコ/);
+  await expect(page.locator('.basket .sleeping-cat-art')).toBeVisible();
 }
 
 async function stageTwo(page) {
@@ -91,7 +93,7 @@ test('mouse drag stops immediately and the next gesture can change axis', async 
   await page.mouse.down();
   await page.mouse.move(x, y + t * 2.1, { steps: 12 });
   await page.mouse.up();
-  await expect(page.locator('#cat-status')).toHaveText('落下！');
+  await expect(page.locator('#cat-status')).toHaveText('すやすや');
   await page.locator('#undo').click();
   await expect(page.locator('#move-count')).toHaveText('2');
   await page.locator('#undo').click();
@@ -129,7 +131,7 @@ test('Chromium touch turns, stops, cancels and taps without double movement', as
   await expect(page.locator('#move-count')).toHaveText('2');
   await touch('touchMove', x + t * 2.1, y + t * 2.1);
   await touch('touchEnd');
-  await expect(page.locator('#cat-status')).toHaveText('落下！');
+  await expect(page.locator('#cat-status')).toHaveText('すやすや');
   await page.locator('#undo').tap();
   await expect(page.locator('#move-count')).toHaveText('0');
   ({ x, y, t } = await geometry(page));
