@@ -9,7 +9,7 @@ export const STAGES = Object.freeze([
   Object.freeze({
     id: 1,
     name: "まずは一押し",
-    hint: "穴を右へ。ネコは穴と反対へ逃げます。",
+    hint: "かごを右へ。ネコはかごと反対の方向へ移動します。",
     map: Object.freeze([
       "######",
       "######",
@@ -73,7 +73,7 @@ export const STAGES = Object.freeze([
   Object.freeze({
     id: 5,
     name: "ふたつの曲がり角",
-    hint: "ネコの逃げる先を一つ先まで見ながら、穴の立ち位置を変えよう。",
+    hint: "ネコの逃げる先を一つ先まで見ながら、かごの位置を変えよう。",
     map: Object.freeze([
       "########",
       "#..A...#",
