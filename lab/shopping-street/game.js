@@ -1,15 +1,15 @@
-import {ROUNDS,BUY_LIMIT,SHOPS,STREETS,coord,active,size,price,current,money,create,proposal,place,buy,advance,score,cpu} from './engine.js';
+import {cpuChoices,roundsFor,BUY_LIMIT,SHOPS,STREETS,coord,active,size,price,current,money,create,proposal,place,buy,advance,score,cpu} from './engine.js?v=4p1';
 const app=document.querySelector('#app'),menu=app.innerHTML;
-let game=null, picked=null, timer=null;
+let game=null, picked=null, timer=null, setup={humans:1,cpus:1};
 const street=k=>STREETS[k][0];
 const palette=k=>k===null?'':`--tile:${STREETS[k][2]};--tone:${STREETS[k][3]}`;
-const isCpu=()=>game.mode==='cpu'&&game.phase!=='end'&&game.turn%2===1;
-const round=()=>Math.min(ROUNDS, Math.floor(game.turn/2)+1);
+const isCpu=()=>game.phase!=='end'&&current(game).cpu;
+const round=()=>Math.min(game.rounds,Math.floor(game.turn/game.players.length)+1);
 const focus=sel=>app.querySelector(sel)?.focus({preventScroll:true});
 function render(){
- const phase=game.phase, who=current(game), pIndex=game.turn%2, cpuNow=isCpu();
+ const phase=game.phase, who=current(game), pIndex=game.turn%game.players.length, cpuNow=isCpu();
  const p=picked!==null?proposal(game,picked):null;
- const hint=phase==='end'?'結果を見よう。':cpuNow?'コトリ店長が考えています…':phase==='place'?'手札から置くお店を選んでね。':`株をあと ${BUY_LIMIT-game.bought} 枚買えるよ。買わずに終えてもOK。`;
+ const hint=phase==='end'?'結果を見よう。':cpuNow?who.name+'が考えています…':phase==='place'?'手札から置くお店を選んでね。':`株をあと ${BUY_LIMIT-game.bought} 枚買えるよ。買わずに終えてもOK。`;
  const map=game.board.map((c,i)=>{
   const hand=phase==='place'&&!cpuNow&&game.hand.includes(i), type=SHOPS[game.types[i]], k=c?.street??null;
   const label=`${coord(i)} ${c||hand?type+' ':''}${c?(k===null?'独立店':street(k)):hand?'手札':'空き'}`;
@@ -24,21 +24,53 @@ function render(){
  const hand=phase==='place'&&!cpuNow?`<div class="hand" aria-label="手札">${game.hand.map(i=>`<button data-hand="${i}" aria-pressed="${picked===i}">${SHOPS[game.types[i]]} ${coord(i)}</button>`).join('')}</div>`:'';
  const rows=game.players.map(q=>({q,total:score(game,q)})).sort((a,b)=>b.total-a.total);
  app.innerHTML=`
-  <p class="status" aria-live="polite">${phase==='end'?'おわり':round()+' / '+ROUNDS+' ラウンド ・ '+who.name+'の手番'}</p>
-  <div class="wallets">${game.players.map((q,j)=>`<div class="wallet${phase!=='end'&&pIndex===j?' on':''}"><strong>${q.name}</strong><br>${money(q.cash)} ／ 評価額 ${money(score(game,q))}</div>`).join('')}</div>
-  ${phase==='end'?`<section class="panel over"><h2 id="result" tabindex="-1">${rows[0].total===rows[1].total?'引き分け！':rows[0].q.name+'の勝ち！'}</h2><p>${rows.map(({q,total})=>q.name+' '+money(total)).join(' ／ ')}</p><div class="actions"><button id="again" class="primary">もう一度</button><button id="menu">対戦モードを選び直す</button></div></section>`:''}
+  <p class="status" aria-live="polite">${phase==='end'?'おわり':round()+' / '+game.rounds+' ラウンド ・ '+who.name+'の手番'}</p>
+  <div class="wallets" data-seats="${game.players.length}">${game.players.map((q,j)=>`<div class="wallet${phase!=='end'&&pIndex===j?' on':''}"><strong>${q.name}</strong><br>${money(q.cash)} ／ 評価額 ${money(score(game,q))}</div>`).join('')}</div>
+  ${phase==='end'?`<section class="panel over"><h2 id="result" tabindex="-1">${rows[0].total===rows[1].total?rows.filter(r=>r.total===rows[0].total).map(r=>r.q.name).join('・')+'が同点1位！':rows[0].q.name+'の勝ち！'}</h2><p>${rows.map(({q,total})=>q.name+' '+money(total)).join(' ／ ')}</p><div class="actions"><button id="again" class="primary">もう一度</button><button id="menu">対戦モードを選び直す</button></div></section>`:''}
   <div class="grid"><section class="panel"><h2>まちの地図</h2><div class="board" aria-label="商店街の地図">${map}</div><p class="hint" id="hint" aria-live="polite">${hint}</p>${hand}${preview}</section>
   <aside class="panel side"><h2 id="marketTitle" tabindex="-1">株売り場</h2><div class="market">${market}</div>
   ${phase==='buy'&&!cpuNow?'<div class="sticky"><button class="primary" id="next">この手番を終える</button></div>':''}
   <h3>まちのニュース</h3>${game.log.length?`<ul class="log">${game.log.slice(0,5).map(l=>`<li>${l}</li>`).join('')}</ul>`:'<p class="hint">まだ静かなまち。最初のお店を置いてみよう。</p>'}</aside></div>`;
 }
-function init(mode){clearTimeout(timer);game=create(mode);picked=null;render();}
+function init(humans,cpus){
+ clearTimeout(timer);setup={humans,cpus};game=create(humans,cpus);picked=null;render();
+}
+function refreshSetup(){
+ const h=app.querySelector('#humans'), c=app.querySelector('#cpus');if(!h||!c)return;
+ const humans=Number(h.value),choices=cpuChoices(humans);
+ const cpus=Math.max(choices[0],Math.min(choices.at(-1),setup.cpus));
+ c.innerHTML=choices.map(n=>`<option value="${n}">${n?n+'人':'なし'}</option>`).join('');
+ c.value=String(cpus);setup={humans,cpus};
+ app.querySelector('#setup-summary').textContent=`人間${humans}人 ＋ CPU${cpus?cpus+'人':'なし'} · ${humans+cpus}人戦（1人${roundsFor(humans+cpus)}手）`;
+ app.querySelector('#start').disabled=false;
+}
+function showSetup(){
+ game=null;app.innerHTML=menu;app.querySelector('#humans').value=String(setup.humans);
+ refreshSetup();focus('#humans');
+}
+function runCpu(){
+ if(!isCpu())return;
+ timer=setTimeout(()=>{
+   if(!game||!isCpu())return;
+   cpu(game);render();
+   if(game.phase==='end')app.querySelector('#result')?.focus();
+   else runCpu();
+ },450);
+}
+app.addEventListener('change',e=>{
+ if(e.target.id==='humans')refreshSetup();
+ if(e.target.id==='cpus'){setup.cpus=Number(e.target.value);refreshSetup();}
+});
+app.addEventListener('submit',e=>{
+ if(e.target.id!=='setup')return;
+ e.preventDefault();init(setup.humans,setup.cpus);
+});
+refreshSetup();
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.mode){init(b.dataset.mode);return;}
  if(!game)return;
- if(b.id==='menu'){app.innerHTML=menu;game=null;focus('[data-mode]');return;}
- if(b.id==='again'){init(game.mode);return;}
+ if(b.id==='menu'){showSetup();return;}
+ if(b.id==='again'){init(game.humans,game.cpus);return;}
  if(isCpu())return;
  const key=b.dataset.select!==undefined?'select':b.dataset.hand!==undefined?'hand':null;
  if(key){const i=Number(b.dataset[key]);picked=picked===i?null:i;render();focus(`[data-${key}="${i}"]`);return;}
@@ -52,9 +84,6 @@ app.addEventListener('click',e=>{
    render();
    if(game.phase==='end'){app.querySelector('#result')?.focus();return;}
    app.querySelector('.board')?.scrollIntoView({block:'nearest'});
-   if(isCpu())timer=setTimeout(()=>{
-     if(!game||!isCpu())return;
-     cpu(game);render();if(game.phase==='end')app.querySelector('#result')?.focus();
-   },450);
+   runCpu();
  }
 });

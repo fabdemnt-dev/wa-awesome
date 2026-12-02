@@ -2,12 +2,20 @@
 <html lang="ja">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff4e6">
-<title>よりみち商店街｜ラボ</title>
-<link rel="stylesheet" href="style.css">
-<header class="hero"><div class="wrap"><p class="eyebrow"><span>わくわくラボ</span><span>試作版</span></p><p class="eng">THE NEIGHBORHOOD MARKET</p><h1>よりみち商店街</h1><p>お店をひらいて、街の未来にひと口。</p><div class="skyline" aria-hidden="true"><span>☕</span><span>🌷</span><span>📚</span></div></div></header>
+<title>よりみち商店街｜おもちゃ箱</title>
+<link rel="stylesheet" href="style.css?v=4p1">
+<header class="hero"><div class="wrap"><p class="eyebrow"><a href="../../toybox/">おもちゃ箱へ戻る</a></p><p class="eng">THE NEIGHBORHOOD MARKET</p><h1>よりみち商店街</h1><p>お店をひらいて、街の未来にひと口。</p><div class="skyline" aria-hidden="true"><span>☕</span><span>🌷</span><span>📚</span></div></div></header>
 <main class="wrap" id="app">
-<section class="panel"><h2>だれと遊ぶ？</h2><p>お店をつなげて商店街をつくり、株を買ってコインを増やそう。1人8手で決着。</p><div class="actions"><button data-mode="cpu" class="primary">ひとりで遊ぶ（CPU戦）</button><button data-mode="two">ふたりで遊ぶ（同じ端末）</button></div></section>
+<section class="panel"><h2>だれと遊ぶ？</h2><p>人間とCPUを合わせて2〜4人。同じ端末で、順番にお店を置こう。</p>
+<form class="setup" id="setup">
+  <div class="setup-fields">
+    <label for="humans">人間の人数<select id="humans" name="humans"><option value="1" selected>1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></label>
+    <label for="cpus">CPUの人数<select id="cpus" name="cpus"><option value="1" selected>1人</option><option value="2">2人</option><option value="3">3人</option></select></label>
+  </div>
+  <p class="hint" id="setup-summary" role="status">人間1人 ＋ CPU1人 · 2人戦（1人8手）</p>
+  <button type="submit" id="start" class="primary" disabled>この人数で遊ぶ</button>
+</form></section>
 </main>
-<footer class="wrap"><details><summary>あそびかた</summary><ol><li>光っている手札のマスから1つ選んで、お店を置く。上下左右のお店がつながると商店街が生まれ、作った人に株1枚。</li><li>お店を置いたら株を2枚まで購入。街が大きいほど株価が上がる。無理に買わなくてもOK。</li><li>街をつなぐと、大きい街が小さい街を吸収。同じ大きさなら株売り場で先に並んでいる街が残る。消える街の株はすべて直前の株価で精算し、最多株主には400コイン（同数なら山分け）。</li><li>4手ずつ終えたら週末マルシェ。持っている株1枚につき50コイン。8手ずつ終えたら、所持金と残った株の価値を足して勝負。</li></ol></details><p class="foot">ログイン不要・この端末で遊べる試作</p></footer>
-<script type="module" src="game.js"></script>
+<footer class="wrap"><details><summary>あそびかた</summary><ol><li>光っている手札のマスから1つ選んで、お店を置く。上下左右のお店がつながると商店街が生まれ、作った人に株1枚。</li><li>お店を置いたら株を2枚まで購入。街が大きいほど株価が上がる。無理に買わなくてもOK。</li><li>街をつなぐと、大きい街が小さい街を吸収。同じ大きさなら株売り場で先に並んでいる街が残る。消える街の株はすべて直前の株価で精算し、最多株主には400コイン（同数なら山分け、端数は切り捨て）。</li><li>折り返しで週末マルシェ。持っている株1枚につき50コイン。全員が最後の手番を終えたら、所持金と残った株の価値を足して勝負。</li></ol></details><p class="foot">ログイン不要・同じ端末で遊べます（オンライン対戦なし）</p></footer>
+<script type="module" src="game.js?v=4p1"></script>
 </html>

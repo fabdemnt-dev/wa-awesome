@@ -1,4 +1,4 @@
-export const SIDE=6, ROUNDS=8, BUY_LIMIT=2;
+export const SIDE=6, BUY_LIMIT=2;
 export const SHOPS=['☕','📚','🌷','🍞','🍰','🧺','🪴','🎁'];
 export const STREETS=[
  ['あんず通り','杏','#f4be98','#522719'],['すずらん通り','鈴','#c8dec1','#214432'],
@@ -11,8 +11,16 @@ export const size=(g,k)=>g.board.filter(c=>c?.street===k).length;
 export const price=(g,k)=>100+50*size(g,k);
 export const current=g=>g.players[g.turn%g.players.length];
 export const money=n=>n.toLocaleString('ja-JP')+' コイン';
-export function create(mode='cpu',random=Math.random){
- const g={board:Array(36).fill(null),types:Array.from({length:36},(_,i)=>i%SHOPS.length),players:[{name:mode==='cpu'?'あなた':'プレイヤー1',cash:1000,shares:[0,0,0,0]},{name:mode==='cpu'?'コトリ店長':'プレイヤー2',cash:1000,shares:[0,0,0,0]}],turn:0,phase:'place',hand:[],queue:[],log:[],last:null,mode};
+export const CPU_NAMES=['コトリ店長','こぐま店長','こねこ店長'];
+export const cpuChoices=h=>Array.from({length:5-h-Math.max(0,2-h)},(_,i)=>i+Math.max(0,2-h));
+export const roundsFor=n=>n===4?6:8;
+export function create(humans=1,cpus=1,random=Math.random){
+ if(!Number.isInteger(humans)||humans<1||humans>4||!cpuChoices(humans).includes(cpus))throw new RangeError('Invalid seat counts');
+ const players=Array.from({length:humans+cpus},(_,i)=>({
+   name:i>=humans?CPU_NAMES[i-humans]:humans===1?'あなた':'プレイヤー'+(i+1),
+   cpu:i>=humans,cash:1000,shares:STREETS.map(()=>0)
+ }));
+ const g={board:Array(36).fill(null),types:Array.from({length:36},(_,i)=>i%SHOPS.length),players,humans,cpus,rounds:roundsFor(players.length),turn:0,phase:'place',hand:[],queue:[],log:[],last:null};
  for(let i=35;i>0;i--){const j=Math.floor(random()*(i+1));[g.types[i],g.types[j]]=[g.types[j],g.types[i]];}
  for(const i of [7,10,25,28])g.board[i]={street:null};
  g.queue=g.board.flatMap((c,i)=>c?[]:[i]);
@@ -43,7 +51,7 @@ export function proposal(g,i){
    const top=Math.max(...g.players.map(p=>p.shares[k]));
    const holders=g.players.filter(p=>top>0&&p.shares[k]===top).length;
    g.players.forEach((p,j)=>{
-     if(top>0&&p.shares[k]===top)bonus[j]+=400/holders;
+     if(top>0&&p.shares[k]===top)bonus[j]+=Math.floor(400/holders);
      payouts[j]+=p.shares[k]*price(g,k);
    });
  }
@@ -67,8 +75,8 @@ export function buy(g,k){
 export function advance(g){
  if(g.phase!=='buy')return false;
  g.turn++;
- if(g.turn===ROUNDS*g.players.length){g.phase='end';return true;}
- if(g.turn===g.players.length*ROUNDS/2){
+ if(g.turn===g.rounds*g.players.length){g.phase='end';return true;}
+ if(g.turn===g.players.length*g.rounds/2){
    const festival=g.players.map(p=>p.shares.reduce((s,n)=>s+50*n,0));
    g.players.forEach((p,j)=>p.cash+=festival[j]);
    g.log.unshift('週末マルシェの配当（株1枚につき50）：'+g.players.map((p,j)=>p.name+' ＋'+festival[j]).join('／'));
@@ -77,14 +85,18 @@ export function advance(g){
 }
 export function score(g,p){return p.cash+p.shares.reduce((sum,n,k)=>sum+n*price(g,k),0);}
 export function cpu(g){
+ const p=current(g);if(!p?.cpu||g.phase!=='place')return false;
+ const index=g.players.indexOf(p);
+ const rivals=g.players.filter(q=>q!==p);
  const scoreMove=m=>{
-   const extendsStreet=m.target!==null&& !m.fresh?current(g).shares[m.target]*26:0;
-   return m.payouts[1]-m.payouts[0]*.9+(m.fresh?170:0)+extendsStreet+(m.target!==null?40:0)+m.loose.length*8;
+   const extendsStreet=m.target!==null&&!m.fresh?p.shares[m.target]*26:0;
+   const rivalPayout=Math.max(...m.payouts.filter((_,j)=>j!==index));
+   return m.payouts[index]-rivalPayout*.9+(m.fresh?170:0)+extendsStreet+(m.target!==null?40:0)+m.loose.length*8;
  };
  const m=g.hand.map(i=>proposal(g,i)).sort((a,b)=>scoreMove(b)-scoreMove(a))[0];if(!m)return false;
  place(g,m.i);
  const bids=STREETS.map((_,k)=>k).filter(k=>active(g,k)).sort((a,b)=>{
-   const value=k=>55*(current(g).shares[k]-g.players[0].shares[k])-14*size(g,k);
+   const value=k=>55*(p.shares[k]-Math.max(...rivals.map(q=>q.shares[k])))-14*size(g,k);
    return value(b)-value(a);
  });
  for(const k of bids.slice(0,2))buy(g,k);
