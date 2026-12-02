@@ -1,5 +1,5 @@
 import {town,roads,roadKey,tutorial,statusNames,clock,start,finished,delivered,choices,step} from './engine.js?v=6';
-import {bakeryStage} from './bakery.js?v=6';
+import {bakeryStage} from './bakery.js?v=7';
 import {missions,readHistory,saveHistory,draw} from './missions.js?v=2';
 import {loadFeedback,saveFeedback,toggleFeedback,summary} from './feedback.js?v=4';
 const get=id=>document.getElementById(id);
