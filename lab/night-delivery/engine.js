@@ -17,16 +17,19 @@ export const parcels=[
 ];
 export const statusNames={waiting:'配達待ち',delivered:'お届け済み',broken:'崩れた',late:'時間切れ'};
 export function clock(t){const n=19*60+48+t;return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
-export function start(){return {at:'bakery',time:0,route:['bakery'],status:Object.fromEntries(parcels.map(p=>[p.id,'waiting'])),events:[]};}
-export const finished=s=>parcels.every(p=>s.status[p.id]!=='waiting');
-export const delivered=s=>parcels.filter(p=>s.status[p.id]==='delivered').length;
+export const roadKey=([a,b])=>a+'-'+b;
+export const tutorial={id:'tutorial',parcels,closed:[]};
+export const openRoads=stage=>roads.filter(r=>!stage.closed.includes(roadKey(r)));
+export function start(stage=tutorial){return {stage,at:'bakery',time:0,route:['bakery'],status:Object.fromEntries(stage.parcels.map(p=>[p.id,'waiting'])),events:[]};}
+export const finished=s=>s.stage.parcels.every(p=>s.status[p.id]!=='waiting');
+export const delivered=s=>s.stage.parcels.filter(p=>s.status[p.id]==='delivered').length;
 export function arrival(s,to){
  if(finished(s))return null;
- const road=roads.find(([a,b])=>(a===s.at&&b===to)||(b===s.at&&a===to));
+ const road=openRoads(s.stage).find(([a,b])=>(a===s.at&&b===to)||(b===s.at&&a===to));
  if(!road)return null;
  const minutes=road[2],rough=Boolean(road[5]),time=s.time+minutes;
  const events=[];
- for(const p of parcels){
+ for(const p of s.stage.parcels){
    if(s.status[p.id]!=='waiting')continue;
    const reason=rough&&p.fragile?'broken':time>p.due?'late':p.place===to?'delivered':null;
    if(reason)events.push({id:p.id,reason});
@@ -35,10 +38,10 @@ export function arrival(s,to){
 }
 export function choices(s){
  if(finished(s))return [];
- return roads.filter(([a,b])=>a===s.at||b===s.at).map(([a,b])=>arrival(s,a===s.at?b:a));
+ return openRoads(s.stage).filter(([a,b])=>a===s.at||b===s.at).map(([a,b])=>arrival(s,a===s.at?b:a));
 }
 export function step(s,to){
  const move=arrival(s,to);if(!move)return null;
  const status={...s.status};for(const e of move.events)status[e.id]=e.reason;
- return {at:to,time:move.time,status,route:[...s.route,to],events:move.events};
+ return {stage:s.stage,at:to,time:move.time,status,route:[...s.route,to],events:move.events};
 }

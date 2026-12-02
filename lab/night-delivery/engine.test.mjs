@@ -38,3 +38,46 @@ test('all legal routes contain one perfect route and a full run ends without ext
  explore(start());
  assert.deepEqual(wins,[['bakery','square','florist','bridge','home','library']]);
 });
+
+import {missions,draw,readHistory,saveHistory,historyKey} from './missions.js';
+import {openRoads,roadKey,roads,tutorial} from './engine.js';
+test('tutorial and eight replay routes are all solvable, unique and force four distinct delivery orders',()=>{
+ const routes=new Set(),orders=new Set();
+ for(const mission of [tutorial,...missions]){
+   const winners=[];
+   function explore(s,order){
+     if(finished(s)){
+       if(delivered(s)===3)winners.push({route:s.route,order});
+       return;
+     }
+     for(const m of choices(s)){
+       if(m.events.some(e=>e.reason==='late'||e.reason==='broken'))continue;
+       explore(step(s,m.to),[...order,...m.events.map(e=>e.id)]);
+     }
+   }
+   explore(start(mission),[]);
+   assert.equal(winners.length,1,mission.id);
+   assert.ok(!routes.has(winners[0].route.join('/')),'not just a deadline variation');
+   routes.add(winners[0].route.join('/'));orders.add(winners[0].order.join('/'));
+   for(const key of mission.closed){
+     assert.ok(roads.some(r=>roadKey(r)===key));
+     assert.ok(!openRoads(mission).some(r=>roadKey(r)===key));
+   }
+ }
+ assert.equal(orders.size,4);
+});
+test('shuffle draws all eight without repeats, persists between reloads and avoids the prior cycle’s last puzzle',()=>{
+ const records=new Map(), storage={getItem:k=>records.get(k),setItem:(k,v)=>records.set(k,v)};
+ const ids=[];
+ for(let i=0;i<missions.length;i++){
+   const next=draw(readHistory(storage),()=>.57);
+   ids.push(next.stage.id);assert.equal(next.history.seen.length,i+1);assert.equal(next.history.cycle,1);
+   saveHistory(storage,next.history);
+ }
+ assert.equal(new Set(ids).size,8);
+ const next=draw(readHistory(storage),()=>.57);
+ assert.notEqual(next.stage.id,ids.at(-1));
+ assert.deepEqual(next.history.seen,[next.stage.id]);assert.equal(next.history.cycle,2);
+ records.set(historyKey,'not json');assert.equal(readHistory(storage),null);
+ assert.doesNotThrow(()=>saveHistory({setItem(){throw Error('denied');}},next.history));
+});
