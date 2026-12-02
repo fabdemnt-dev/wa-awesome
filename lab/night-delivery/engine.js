@@ -15,33 +15,43 @@ export const parcels=[
  {id:'cake',name:'ケーキ',icon:'🍰',place:'home',due:8,fragile:true},
  {id:'books',name:'本',icon:'📕',place:'library',due:12},
 ];
-export const statusNames={waiting:'配達待ち',delivered:'お届け済み',broken:'崩れた',late:'時間切れ'};
+export const statusNames={pickup:'受け取り待ち',waiting:'配達待ち',delivered:'お届け済み',broken:'崩れた',late:'時間切れ'};
 export function clock(t){const n=19*60+48+t;return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 export const roadKey=([a,b])=>a+'-'+b;
 export const tutorial={id:'tutorial',parcels,closed:[]};
-export const openRoads=stage=>roads.filter(r=>!stage.closed.includes(roadKey(r)));
-export function start(stage=tutorial){return {stage,at:'bakery',time:0,route:['bakery'],status:Object.fromEntries(stage.parcels.map(p=>[p.id,'waiting'])),events:[]};}
-export const finished=s=>s.stage.parcels.every(p=>s.status[p.id]!=='waiting');
+export const WAIT='wait-for-oven';
+export const openRoads=stage=>(stage.roads??roads).filter(r=>!stage.closed.includes(roadKey(r)));
+export function start(stage=tutorial){
+ const at=stage.start??'bakery';
+ return {stage,at,time:0,route:[at],status:Object.fromEntries(stage.parcels.map(p=>[p.id,p.pickup?'pickup':'waiting'])),events:[]};
+}
+export const finished=s=>s.stage.parcels.every(p=>!['waiting','pickup'].includes(s.status[p.id]));
 export const delivered=s=>s.stage.parcels.filter(p=>s.status[p.id]==='delivered').length;
 export function arrival(s,to){
  if(finished(s))return null;
- const road=openRoads(s.stage).find(([a,b])=>(a===s.at&&b===to)||(b===s.at&&a===to));
- if(!road)return null;
- const minutes=road[2],rough=Boolean(road[5]),time=s.time+minutes;
+ const waiting=to===WAIT;
+ const ready=waiting?s.stage.parcels.find(p=>s.status[p.id]==='pickup'&&p.pickup.place===s.at&&p.pickup.ready>s.time):null;
+ const road=waiting?null:openRoads(s.stage).find(([a,b])=>(a===s.at&&b===to)||(b===s.at&&a===to));
+ if(waiting?!ready:!road)return null;
+ const place=waiting?s.at:to, minutes=waiting?ready.pickup.ready-s.time:road[2],rough=Boolean(road?.[5]),time=s.time+minutes;
  const events=[];
  for(const p of s.stage.parcels){
-   if(s.status[p.id]!=='waiting')continue;
-   const reason=rough&&p.fragile?'broken':time>p.due?'late':p.place===to?'delivered':null;
+   const status=s.status[p.id];
+   if(status!=='waiting'&&status!=='pickup')continue;
+   let reason=null;
+   if(status==='pickup')reason=time>p.due?'late':p.pickup.place===place&&time>=p.pickup.ready?'picked':null;
+   else reason=rough&&p.fragile?'broken':time>p.due?'late':p.place===place?'delivered':null;
    if(reason)events.push({id:p.id,reason});
  }
- return {to,minutes,rough,time,events};
+ return {to,place,minutes,rough,time,events,waiting};
 }
 export function choices(s){
  if(finished(s))return [];
- return openRoads(s.stage).filter(([a,b])=>a===s.at||b===s.at).map(([a,b])=>arrival(s,a===s.at?b:a));
+ const moves=openRoads(s.stage).filter(([a,b])=>a===s.at||b===s.at).map(([a,b])=>arrival(s,a===s.at?b:a));
+ const wait=arrival(s,WAIT);return wait?[...moves,wait]:moves;
 }
 export function step(s,to){
  const move=arrival(s,to);if(!move)return null;
- const status={...s.status};for(const e of move.events)status[e.id]=e.reason;
- return {stage:s.stage,at:to,time:move.time,status,route:[...s.route,to],events:move.events};
+ const status={...s.status};for(const e of move.events)status[e.id]=e.reason==='picked'?'waiting':e.reason;
+ return {stage:s.stage,at:move.place,time:move.time,status,route:move.waiting?s.route:[...s.route,move.place],events:move.events};
 }

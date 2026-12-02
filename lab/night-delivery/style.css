@@ -31,3 +31,9 @@ main{padding-block:12px 24px}.hud{display:grid;grid-template-columns:1fr 1.24fr 
 .kicker a:focus-visible,.form-feedback:focus-visible{outline:3px solid #ffda8d;outline-offset:2px}
 .form-feedback{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:6px 9px;border-radius:9px;border:1px solid #9accc1;background:#244c4c;color:#dcfff0;font-size:.84rem;font-weight:800;text-decoration:none}
 .local-feedback{margin-top:8px}.local-feedback summary{color:var(--muted);font-size:.76rem;padding:4px 0;min-height:32px}.local-feedback .feedback-buttons{margin-top:5px}
+
+.mode-switch{grid-template-columns:repeat(3,minmax(0,1fr));max-width:510px}
+.mode-switch button{font-size:clamp(.68rem,3.4vw,.86rem);padding-inline:3px}
+.mode-switch small{display:block;font-size:.69em;font-weight:700}
+.pickup-brief{margin:0 0 9px;border:1px solid #95796a;background:#353047;color:#ffe0ae;border-radius:9px;padding:7px 9px;font-size:.78rem;line-height:1.55}
+.parcels li[data-state=pickup]{border-color:#b69b75;background:#38304b;color:#ffdfab}
