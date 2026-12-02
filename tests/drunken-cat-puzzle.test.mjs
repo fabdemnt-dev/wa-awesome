@@ -73,8 +73,9 @@ test("お酒で酔い、消費後は逃げず、穴へ落ちるとクリアす�
   assert.equal(cleared.event, "cat-fell");
 });
 
-test("3ステージすべてに実際にクリアできる解法がある", () => {
-  assert.equal(STAGES.length, 3);
+test("6ステージすべてに実際にクリアできる解法がある", () => {
+  assert.equal(STAGES.length, 6);
+  assert.deepEqual(STAGES.map((_, i) => findSolution(i)?.length), [3, 4, 12, 10, 14, 17]);
   STAGES.forEach((stage, index) => {
     const solution = stage.solution.length ? stage.solution : findSolution(index);
     assert.ok(solution, `STAGE ${stage.id} has no solution`);
@@ -104,7 +105,7 @@ test("試作ページは必要な操作UIとスマホ向け設定を持ち、認
   const [html, script, css, controls, engine] = await Promise.all(
     ["index.html", "app.js", "style.css", "controls.js", "engine.js"].map((name) => readFile(new URL(name, folder), "utf8")),
   );
-  for (const id of ["stage-number", "move-count", "board", "reset", "undo", "next-stage"]) {
+  for (const id of ["stage-picker", "stage-options", "clear-count", "stage-number", "move-count", "board", "reset", "undo", "next-stage"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
   for (const direction of ["up", "right", "down", "left"]) {
@@ -124,11 +125,13 @@ test("試作ページは必要な操作UIとスマホ向け設定を持ち、認
   assert.doesNotMatch(script + controls, /requestAnimationFrame|setInterval|setTimeout/);
   assert.match(css, /touch-action:\s*none/);
   assert.match(css, /min-height:\s*48px/);
-  for (const source of [html, script, css, controls]) {
-    assert.match(source, /Build: build-id-366 · PR #366/);
+  for (const source of [html, script, css]) {
+    assert.match(source, /Build: lab-6-stages-1/);
     assert.doesNotMatch(source, /controls-preview|未公開検証版/);
   }
-  assert.match(html, /style\.css\?v=build-id-366/);
-  assert.match(html, /app\.js\?v=build-id-366/);
+  assert.match(html, /style\.css\?v=lab-6-stages-1/);
+  assert.match(html, /app\.js\?v=lab-6-stages-1/);
+  assert.match(script, /engine\.js\?v=lab-6-stages-1/);
+  assert.match(controls, /Build: build-id-366 · PR #366/);
   assert.match(script, /controls\.js\?v=build-id-366/);
 });

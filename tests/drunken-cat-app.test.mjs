@@ -21,6 +21,7 @@ class Element {
     this.capture = null;
   }
   setAttribute(name, value) { this[name] = value; }
+  querySelector() { return null; }
   replaceChildren() { this.children = []; }
   append(child) { this.children.push(child); }
   closest(selector) { return selector === ".cell" && this.className === "cell" ? this : null; }
@@ -33,8 +34,8 @@ class Element {
   scrollIntoView() {}
 }
 
-function harness(stage = 1) {
-  const selectors = ["board", "stage-number", "stage-label", "stage-title", "move-count", "cat-status", "hint", "message", "undo", "reset", "next-stage", "stage-card"];
+function harness(stage = 1, localStorage) {
+  const selectors = ["board", "stage-number", "stage-label", "stage-title", "move-count", "cat-status", "hint", "message", "undo", "reset", "next-stage", "stage-card", "stage-picker", "stage-options", "clear-count"];
   const elements = Object.fromEntries(selectors.map((id) => [`#${id}`, new Element()]));
   elements[".stage-card"] = elements["#stage-card"];
   const directions = Object.fromEntries(Object.keys(engine.DIRECTIONS).map((direction) => {
@@ -45,6 +46,7 @@ function harness(stage = 1) {
   document.querySelectorAll = () => Object.values(directions);
   document.createElement = () => new Element();
   const window = new Element();
+  window.localStorage = localStorage;
   const context = vm.createContext({ ...engine, ...controls, document, window });
   vm.runInContext(source, context);
   vm.runInContext(`stageIndex = ${stage}; session = createSession(stageIndex); render();`, context);
@@ -175,7 +177,7 @@ test("キーボード/支援技術の隣接セルclickも動く", () => {
   assert.equal(h.state().state.moves, 1);
 });
 
-test("3ステージの実アプリを方向ボタンでクリアし、次ステージで再開できる", () => {
+test("6ステージの実アプリを方向ボタンでクリアし、次ステージで再開できる", () => {
   for (let index = 0; index < engine.STAGES.length; index += 1) {
     const h = harness(index);
     engine.STAGES[index].solution.forEach((direction) => h.directions[direction].emit("click"));
@@ -187,7 +189,7 @@ test("3ステージの実アプリを方向ボタンでクリアし、次ステ�
     h.board.emit("click", { detail: 0, target: h.cell(2, 2) });
     assert.deepEqual(h.state(), completed);
     h.elements["#next-stage"].emit("click");
-    assert.equal(h.state().state.stageIndex, (index + 1) % 3);
+    assert.equal(h.state().state.stageIndex, (index + 1) % engine.STAGES.length);
     assert.equal(h.state().state.moves, 0);
     assert.ok(Object.values(h.directions).every((button) => !button.disabled));
   }
@@ -225,4 +227,23 @@ test("STAGE 2の壁へ押して1区切り戻ると、分割数に関係なく同
     assert.deepEqual(h.state().state.hole, { x: 4, y: 2 });
     assert.equal(h.state().state.moves, 4);
   }
+});
+
+test("ステージ選択で別の面に移動でき、クリア記録が同じブラウザに残る", () => {
+  let stored = null;
+  const storage = { getItem: () => stored, setItem: (_key, value) => { stored = value; } };
+  const h = harness(0, storage);
+  const options = h.elements["#stage-options"].children;
+  assert.equal(options.length, 6);
+  h.directions.right.emit("click");
+  options[0].emit("click");
+  assert.equal(h.state().state.moves, 1, "同じ面の再選択は進行を消さない");
+  options[5].emit("click");
+  assert.equal(h.state().state.stageIndex, 5);
+  assert.equal(h.state().state.moves, 0);
+  engine.STAGES[5].solution.forEach((direction) => h.directions[direction].emit("click"));
+  assert.deepEqual(JSON.parse(stored), [6]);
+  const reloaded = harness(0, storage);
+  assert.equal(reloaded.elements["#clear-count"].textContent, "1 / 6 クリア");
+  assert.match(reloaded.elements["#stage-options"].children[5]["aria-label"], /クリア済み/);
 });

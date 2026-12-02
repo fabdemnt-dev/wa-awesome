@@ -1,4 +1,4 @@
-/* Build: build-id-366 · PR #366 */
+/* Build: lab-6-stages-1 */
 :root {
   color-scheme: light;
   font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
@@ -196,3 +196,15 @@ button { font: inherit; }
 .direction-button:active { background: #d9cce4; }
 .direction-button:disabled { opacity: .45; cursor: default; }
 button:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+
+
+.title-navigation { text-align: left; }
+.title-return-link { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem 0; color: var(--plum); font-size: .82rem; font-weight: 700; text-decoration-color: currentColor; text-underline-offset: .25em; }
+.title-return-link:focus-visible, .stage-choice:focus-visible, .stage-picker summary:focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; }
+.stage-picker { margin: 0 0 12px; padding: 0 12px; background: rgba(255,255,255,.78); border: 1px solid rgba(94,61,120,.22); border-radius: 14px; }
+.stage-picker summary { min-height: 44px; padding: 11px 0; color: var(--plum); font-weight: 800; font-size: .88rem; cursor: pointer; }
+.clear-count { float: right; font-size: .77rem; color: #4a3965; }
+.stage-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.stage-choice { min-height: 44px; padding: 5px; border: 1px solid #b7a3cb; border-radius: 9px; color: var(--ink); background: #fffaf0; font-size: .77rem; font-weight: 750; cursor: pointer; }
+.stage-choice[aria-pressed="true"] { color: white; background: var(--plum); border-color: var(--plum); }
+.picker-note { margin: 8px 0; color: #5d5265; font-size: .74rem; }
